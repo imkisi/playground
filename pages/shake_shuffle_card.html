@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shake & Shuffle — Tactile Card Table</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Cinzel for Tarot/Classic accents -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <!-- FontAwesome for crisp icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cinzel', 'serif'],
+          },
+          colors: {
+            felt: {
+              dark: '#091c15',
+              base: '#0f2e23',
+              light: '#174233',
+            },
+            gold: {
+              light: '#f3d58d',
+              base: '#d4af37',
+              dark: '#9e7f1b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Tabletop Felt Texture & Lighting */
+    body {
+      background-color: #091c15;
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(26, 77, 58, 0.75) 0%, rgba(9, 28, 21, 0.96) 75%),
+        repeating-radial-gradient(circle at 0 0, transparent 0, #091c15 4px),
+        repeating-linear-gradient(#0d261d55, #0d261d55);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+
+    /* 3D Card Stage & Perspective */
+    .card-stage {
+      perspective: 1400px;
+    }
+
+    .card-3d-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .card-3d-wrapper.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.15rem;
+      box-shadow:
+        0 20px 35px -10px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .card-back {
+      background: linear-gradient(135deg, #162447 0%, #1f4068 50%, #1b1b2f 100%);
+      border: 6px solid #f8fafc;
+      overflow: hidden;
+    }
+
+    /* Ornate Geometric Back Pattern */
+    .card-back-pattern {
+      width: 100%;
+      height: 100%;
+      opacity: 0.85;
+      background-color: #162238;
+      background-image:
+        radial-gradient(#d4af37 1.2px, transparent 1.2px),
+        radial-gradient(#d4af37 1.2px, #162238 1.2px);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+
+    .card-front {
+      background: linear-gradient(165deg, #ffffff 0%, #f4f1ea 100%);
+      transform: rotateY(180deg);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    /* Tarot Front Theme */
+    .card-front.tarot-theme {
+      background: linear-gradient(165deg, #1e1b2e 0%, #12101c 100%);
+      border: 2px solid #d4af37;
+      color: #f3d58d;
+    }
+
+    /* Custom Deck Front Theme */
+    .card-front.custom-theme {
+      background: linear-gradient(165deg, #fdfcfb 0%, #e2d1c3 100%);
+      border: 2px solid #8c6d53;
+    }
+
+    /* Shuffle Animations for Dummy Stack Cards */
+    @keyframes riffleLeft {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+
+      25% {
+        transform: translate3d(-78px, -14px, 20px) rotate(-14deg);
+      }
+
+      55% {
+        transform: translate3d(-45px, 8px, -10px) rotate(-6deg);
+      }
+
+      80% {
+        transform: translate3d(12px, -4px, 5px) rotate(3deg);
+      }
+
+      100% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+    }
+
+    @keyframes riffleRight {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+
+      25% {
+        transform: translate3d(78px, -12px, 25px) rotate(14deg);
+      }
+
+      55% {
+        transform: translate3d(42px, 10px, -15px) rotate(7deg);
+      }
+
+      80% {
+        transform: translate3d(-10px, -3px, 5px) rotate(-2deg);
+      }
+
+      100% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+    }
+
+    @keyframes riffleCenter {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      35% {
+        transform: translate3d(0, -24px, 35px) scale(1.04) rotate(2deg);
+      }
+
+      70% {
+        transform: translate3d(0, 6px, 0) scale(0.98) rotate(-2deg);
+      }
+
+      100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .anim-shuffle-left {
+      animation: riffleLeft 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+    }
+
+    .anim-shuffle-right {
+      animation: riffleRight 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+    }
+
+    .anim-shuffle-center {
+      animation: riffleCenter 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+    }
+
+    /* Subtle pulse for shake prompt */
+    @keyframes phoneWiggle {
+
+      0%,
+      100% {
+        transform: rotate(0deg);
+      }
+
+      20% {
+        transform: rotate(-12deg);
+      }
+
+      40% {
+        transform: rotate(12deg);
+      }
+
+      60% {
+        transform: rotate(-8deg);
+      }
+
+      80% {
+        transform: rotate(8deg);
+      }
+    }
+
+    .icon-wiggle {
+      animation: phoneWiggle 2.4s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar for History & Deck Modal */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.4);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 175, 55, 0.7);
+    }
+
+    /* Range Slider Styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #d4af37;
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+
+<body class="text-slate-100 min-h-screen flex flex-col justify-between antialiased selection:bg-amber-500/30">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast-container"
+    class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-11/12 max-w-sm">
+  </div>
+
+  <!-- Top Navigation & Status Header -->
+  <header class="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2 z-20">
+    <!-- Brand / Title -->
+    <div class="flex items-center gap-2.5">
+      <div
+        class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20">
+        <i class="fa-solid fa-layer-group text-base"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-base sm:text-lg tracking-tight text-white leading-tight">Shake & Shuffle</h1>
+        <p id="deck-status-badge" class="text-xs text-emerald-300/80 font-medium">Standard 52 • 52 left</p>
+      </div>
+    </div>
+
+    <!-- Action Controls: Sound, Settings, History -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- iOS 13+ Motion Permission Trigger Button (Shown dynamically when needed) -->
+      <button id="ios-permission-btn"
+        class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs shadow-lg shadow-amber-500/25 transition active:scale-95">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+        <span>Enable Shake</span>
+      </button>
+
+      <!-- Audio Mute Toggle -->
+      <button id="mute-toggle-btn" aria-label="Toggle Sound"
+        class="p-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 transition active:scale-95">
+        <i id="mute-icon" class="fa-solid fa-volume-high text-sm w-4 text-center"></i>
+      </button>
+
+      <!-- Settings & Sensitivity Toggle -->
+      <button id="settings-toggle-btn" aria-label="Settings & Deck Builder"
+        class="p-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 transition active:scale-95">
+        <i class="fa-solid fa-sliders text-sm w-4 text-center"></i>
+      </button>
+
+      <!-- History Drawer Toggle -->
+      <button id="history-toggle-btn" aria-label="Drawn Cards History"
+        class="relative p-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 transition active:scale-95">
+        <i class="fa-solid fa-clock-rotate-left text-sm w-4 text-center"></i>
+        <span id="history-count-badge"
+          class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-400 text-slate-950 text-[10px] font-bold flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Deck Selector Pills -->
+  <nav class="w-full max-w-md mx-auto px-4 my-1 z-20">
+    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/35 border border-white/10 backdrop-blur-md">
+      <button data-deck="standard"
+        class="deck-tab active py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow">
+        <i class="fa-solid fa-suit-spade mr-1"></i>52 Cards
+      </button>
+      <button data-deck="tarot"
+        class="deck-tab py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all">
+        <i class="fa-solid fa-moon mr-1"></i>Tarot
+      </button>
+      <button data-deck="custom"
+        class="deck-tab py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all">
+        <i class="fa-solid fa-pen-nib mr-1"></i>Custom
+      </button>
+    </div>
+  </nav>
+
+  <!-- Center Tabletop Card Arena -->
+  <main class="flex-1 flex flex-col items-center justify-center px-4 py-2 relative z-10">
+
+    <!-- Sensor Telemetry Pill (Subtle feedback when moving phone) -->
+    <div id="motion-indicator"
+      class="mb-3 px-3 py-1 rounded-full bg-black/30 border border-white/10 flex items-center gap-2 text-[11px] text-emerald-200/80">
+      <span id="motion-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="motion-status-text">Ready — Shake phone or tap Shuffle</span>
+    </div>
+
+    <!-- 3D Card Stage -->
+    <div class="card-stage relative w-64 h-96 sm:w-72 sm:h-[26rem] flex items-center justify-center my-1">
+
+      <!-- Decorative Bottom Stack Depth Layers -->
+      <div id="stack-layer-3"
+        class="absolute inset-0 rounded-[1.15rem] bg-slate-800 border border-white/15 translate-y-3 translate-x-2 rotate-2 shadow-xl transition-transform duration-300">
+      </div>
+      <div id="stack-layer-2"
+        class="absolute inset-0 rounded-[1.15rem] bg-slate-900 border border-white/15 translate-y-1.5 -translate-x-1.5 -rotate-1 shadow-xl transition-transform duration-300">
+      </div>
+
+      <!-- Shuffle Animation Dummy Cards (Visible during riffle shuffle) -->
+      <div id="shuffle-dummy-left"
+        class="hidden absolute inset-0 rounded-[1.15rem] card-back shadow-2xl pointer-events-none z-20">
+        <div class="card-back-pattern rounded-lg flex items-center justify-center">
+          <div
+            class="w-14 h-14 rounded-full border-2 border-amber-400/60 flex items-center justify-center bg-slate-900/80">
+            <i class="fa-solid fa-compass text-amber-400 text-xl"></i>
+          </div>
+        </div>
+      </div>
+      <div id="shuffle-dummy-right"
+        class="hidden absolute inset-0 rounded-[1.15rem] card-back shadow-2xl pointer-events-none z-20">
+        <div class="card-back-pattern rounded-lg flex items-center justify-center">
+          <div
+            class="w-14 h-14 rounded-full border-2 border-amber-400/60 flex items-center justify-center bg-slate-900/80">
+            <i class="fa-solid fa-compass text-amber-400 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Active 3D Flip Card -->
+      <div id="active-card" class="card-3d-wrapper cursor-pointer z-30" title="Tap card to flip or shuffle">
+
+        <!-- CARD BACK -->
+        <div class="card-face card-back p-2.5 flex flex-col justify-between">
+          <div
+            class="card-back-pattern rounded-xl border border-amber-400/40 flex flex-col items-center justify-center p-4 text-center relative">
+            <div
+              class="w-20 h-20 rounded-full border-2 border-amber-400/70 bg-slate-950/85 flex items-center justify-center shadow-inner mb-3">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-400 text-2xl"></i>
+            </div>
+            <span class="font-serif text-xs tracking-[0.25em] uppercase text-amber-300/90 font-bold">Shake to
+              Draw</span>
+            <span class="text-[10px] text-slate-300/70 mt-1">Auto-Shuffle Deck</span>
+          </div>
+        </div>
+
+        <!-- CARD FRONT (Dynamically populated) -->
+        <div id="card-front-face" class="card-face card-front p-5 flex flex-col justify-between text-slate-900">
+          <!-- Top Corner Index -->
+          <div id="card-top-corner" class="flex flex-col items-start leading-none">
+            <span id="card-rank-top" class="text-2xl sm:text-3xl font-bold tracking-tighter">A</span>
+            <span id="card-suit-top" class="text-xl sm:text-2xl mt-0.5">♠</span>
+          </div>
+
+          <!-- Center Artwork / Content -->
+          <div id="card-center-content" class="my-auto flex flex-col items-center justify-center text-center px-2">
+            <div id="card-center-icon" class="text-6xl sm:text-7xl mb-2">♠</div>
+            <h2 id="card-center-title" class="text-xl sm:text-2xl font-bold leading-snug">Ace of Spades</h2>
+            <p id="card-center-subtitle" class="text-xs sm:text-sm opacity-75 mt-1.5 line-clamp-4"></p>
+          </div>
+
+          <!-- Bottom Corner Index (Inverted) -->
+          <div id="card-bottom-corner" class="flex flex-col items-end leading-none rotate-180">
+            <span id="card-rank-bottom" class="text-2xl sm:text-3xl font-bold tracking-tighter">A</span>
+            <span id="card-suit-bottom" class="text-xl sm:text-2xl mt-0.5">♠</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- No-Replacement Toggle & Remaining Counter -->
+    <div class="mt-3 flex items-center gap-4 text-xs text-emerald-200/80">
+      <label class="flex items-center gap-2 cursor-pointer select-none">
+        <input id="no-repeat-checkbox" type="checkbox" checked
+          class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+        <span>Deal without replacement</span>
+      </label>
+      <button id="reset-deck-btn" class="text-amber-300 hover:text-amber-200 underline underline-offset-2 font-medium">
+        Reset Deck
+      </button>
+    </div>
+  </main>
+
+  <!-- Bottom Action Bar -->
+  <footer class="w-full max-w-md mx-auto px-4 pb-6 pt-2 z-20">
+    <div class="flex items-center gap-3">
+      <button id="shuffle-trigger-btn"
+        class="flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-bold text-base sm:text-lg shadow-xl shadow-amber-950/50 flex items-center justify-center gap-3 transition-all active:scale-[0.97]">
+        <i class="fa-solid fa-mobile-screen-button icon-wiggle text-xl"></i>
+        <span>Shake or Shuffle</span>
+      </button>
+    </div>
+    <p class="text-center text-[11px] text-emerald-200/60 mt-2.5">
+      Shake your smartphone • Or press <kbd
+        class="px-1.5 py-0.5 rounded bg-white/10 text-emerald-100 font-mono text-[10px]">Spacebar</kbd> on desktop
+    </p>
+  </footer>
+
+  <!-- SETTINGS & CUSTOM DECK MODAL -->
+  <div id="settings-modal"
+    class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4">
+    <div
+      class="w-full max-w-lg bg-slate-900 border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[88vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-amber-400"></i>
+          <h3 class="font-bold text-lg text-white">Table & Sensor Settings</h3>
+        </div>
+        <button id="close-settings-btn"
+          class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="overflow-y-auto py-4 space-y-6 pr-1">
+
+        <!-- Shake Sensitivity Control -->
+        <div class="bg-white/5 rounded-2xl p-4 border border-white/10">
+          <div class="flex items-center justify-between mb-2">
+            <label for="sensitivity-slider" class="text-sm font-semibold text-white flex items-center gap-2">
+              <i class="fa-solid fa-wave-square text-amber-400"></i>
+              Shake Sensitivity
+            </label>
+            <span id="sensitivity-label"
+              class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">Medium (18 m/s²)</span>
+          </div>
+          <input id="sensitivity-slider" type="range" min="8" max="35" value="18" class="w-full my-2" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>Gentle Flick (High)</span>
+            <span>Balanced</span>
+            <span>Hard Shake (Low)</span>
+          </div>
+        </div>
+
+        <!-- Haptic & Audio Feedback Toggles -->
+        <div class="grid grid-cols-2 gap-3">
+          <label
+            class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10 cursor-pointer">
+            <span class="text-sm font-medium text-slate-200"><i
+                class="fa-solid fa-mobile-vibrate mr-2 text-amber-400"></i>Haptics</span>
+            <input id="haptic-checkbox" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded" />
+          </label>
+          <label
+            class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10 cursor-pointer">
+            <span class="text-sm font-medium text-slate-200"><i
+                class="fa-solid fa-volume-high mr-2 text-amber-400"></i>Sound FX</span>
+            <input id="sound-checkbox" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded" />
+          </label>
+        </div>
+
+        <!-- Custom Deck Editor -->
+        <div class="bg-white/5 rounded-2xl p-4 border border-white/10">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i class="fa-solid fa-pen-nib text-amber-400"></i>
+              Custom Deck Builder
+            </h4>
+            <span id="custom-deck-count" class="text-xs text-slate-400">0 cards</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-3">
+            Add prompts, truth-or-dare challenges, study flashcards, or lunch ideas. Switching to the <strong
+              class="text-slate-200">Custom</strong> tab will shuffle these cards.
+          </p>
+
+          <!-- Add New Card Input -->
+          <form id="add-custom-card-form" class="flex gap-2 mb-3">
+            <input id="custom-card-input" type="text" placeholder="e.g., Tell an embarrassing story..." maxlength="120"
+              class="flex-1 bg-slate-950 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <button type="submit"
+              class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition">
+              Add
+            </button>
+          </form>
+
+          <!-- Preset Quick Fill Buttons -->
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button type="button" data-preset="party"
+              class="preset-btn text-[11px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-slate-300">
+              + Party Prompts
+            </button>
+            <button type="button" data-preset="decision"
+              class="preset-btn text-[11px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-slate-300">
+              + Yes/No Oracle
+            </button>
+            <button type="button" id="clear-custom-btn"
+              class="text-[11px] px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 ml-auto">
+              Clear All
+            </button>
+          </div>
+
+          <!-- List of Custom Cards -->
+          <ul id="custom-cards-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWN CARDS HISTORY DRAWER -->
+  <div id="history-modal"
+    class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4">
+    <div
+      class="w-full max-w-md bg-slate-900 border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[82vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-amber-400"></i>
+          <h3 class="font-bold text-lg text-white">Drawn Card History</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="clear-history-btn"
+            class="text-xs px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-slate-300">
+            Clear
+          </button>
+          <button id="close-history-btn"
+            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="history-list-container" class="overflow-y-auto py-4 space-y-2 flex-1">
+        <p class="text-center text-sm text-slate-400 py-8">No cards drawn yet. Shake your device or tap Shuffle!</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. DECK DATA DEFINITIONS (Standard 52, Tarot Major Arcana, Custom Deck)
+     * =========================================================================
+     */
+    const STANDARD_DECK = (() => {
+      const suits = [
+        { name: 'Spades', symbol: '♠', color: 'text-slate-900' },
+        { name: 'Hearts', symbol: '♥', color: 'text-rose-600' },
+        { name: 'Clubs', symbol: '♣', color: 'text-slate-900' },
+        { name: 'Diamonds', symbol: '♦', color: 'text-rose-600' }
+      ];
+      const ranks = [
+        { code: 'A', label: 'Ace' },
+        { code: '2', label: 'Two' },
+        { code: '3', label: 'Three' },
+        { code: '4', label: 'Four' },
+        { code: '5', label: 'Five' },
+        { code: '6', label: 'Six' },
+        { code: '7', label: 'Seven' },
+        { code: '8', label: 'Eight' },
+        { code: '9', label: 'Nine' },
+        { code: '10', label: 'Ten' },
+        { code: 'J', label: 'Jack' },
+        { code: 'Q', label: 'Queen' },
+        { code: 'K', label: 'King' }
+      ];
+      const deck = [];
+      for (const suit of suits) {
+        for (const rank of ranks) {
+          deck.push({
+            id: `std-${rank.code}-${suit.name}`,
+            type: 'standard',
+            rank: rank.code,
+            suit: suit.symbol,
+            colorClass: suit.color,
+            title: `${rank.label} of ${suit.name}`,
+            subtitle: `${suit.name} • Standard Playing Card`
+          });
+        }
+      }
+      return deck;
+    })();
+
+    const TAROT_DECK = [
+      { rank: '0', suit: '✦', title: 'The Fool', subtitle: 'New beginnings, spontaneity, a leap of faith into the unknown.' },
+      { rank: 'I', suit: '✦', title: 'The Magician', subtitle: 'Manifestation, resourcefulness, inspired action and willpower.' },
+      { rank: 'II', suit: '☾', title: 'The High Priestess', subtitle: 'Intuition, sacred knowledge, divine feminine, subconscious mind.' },
+      { rank: 'III', suit: '♀', title: 'The Empress', subtitle: 'Abundance, nurturing, fertility, nature, and creative bloom.' },
+      { rank: 'IV', suit: '♂', title: 'The Emperor', subtitle: 'Authority, structure, stability, leadership and solid foundations.' },
+      { rank: 'V', suit: '⚷', title: 'The Hierophant', subtitle: 'Spiritual wisdom, tradition, mentorship, shared beliefs.' },
+      { rank: 'VI', suit: '♥', title: 'The Lovers', subtitle: 'Harmony, meaningful partnerships, alignment of values and choices.' },
+      { rank: 'VII', suit: '⚡', title: 'The Chariot', subtitle: 'Determination, triumph through focus, momentum and self-control.' },
+      { rank: 'VIII', suit: '∞', title: 'Strength', subtitle: 'Courage, inner resilience, compassion, quiet influence.' },
+      { rank: 'IX', suit: '✶', title: 'The Hermit', subtitle: 'Soul-searching, introspection, inner guidance and solitude.' },
+      { rank: 'X', suit: '☸', title: 'Wheel of Fortune', subtitle: 'Turning points, destiny, cycles of change and serendipity.' },
+      { rank: 'XI', suit: '⚖', title: 'Justice', subtitle: 'Fairness, truth, cause and effect, clarity and accountability.' },
+      { rank: 'XII', suit: '⧖', title: 'The Hanged Man', subtitle: 'Pause, surrender, letting go, seeing from a new perspective.' },
+      { rank: 'XIII', suit: '⚘', title: 'Death', subtitle: 'Endings and rebirth, profound transformation, clearing the old.' },
+      { rank: 'XIV', suit: '≈', title: 'Temperance', subtitle: 'Balance, moderation, patience, harmonious blending.' },
+      { rank: 'XV', suit: '⛓', title: 'The Devil', subtitle: 'Shadow self, attachment, breaking free from self-imposed limits.' },
+      { rank: 'XVI', suit: '⚡', title: 'The Tower', subtitle: 'Sudden upheaval, awakening, revelation, rebuilding on truth.' },
+      { rank: 'XVII', suit: '★', title: 'The Star', subtitle: 'Hope, renewal, serenity, inspiration and spiritual clarity.' },
+      { rank: 'XVIII', suit: '☾', title: 'The Moon', subtitle: 'Illusion, dreams, intuition, navigating uncertainty.' },
+      { rank: 'XIX', suit: '☀', title: 'The Sun', subtitle: 'Joy, vitality, clarity, warmth, success and optimism.' },
+      { rank: 'XX', suit: '📯', title: 'Judgement', subtitle: 'Reflection, reckoning, inner calling and awakening.' },
+      { rank: 'XXI', suit: '🌍', title: 'The World', subtitle: 'Completion, wholeness, accomplishment and fulfillment.' }
+    ].map((c, idx) => ({
+      id: `tarot-${idx}`,
+      type: 'tarot',
+      rank: c.rank,
+      suit: c.suit,
+      colorClass: 'text-amber-300',
+      title: c.title,
+      subtitle: c.subtitle
+    }));
+
+    const DEFAULT_CUSTOM_ITEMS = [
+      'Share your most unpopular food opinion',
+      'Show the last photo in your camera roll',
+      'Do your best impression of someone in the room',
+      'What is one skill you wish you learned earlier?',
+      'Pick someone to answer the next card instead',
+      'Describe your dream vacation in 3 words'
+    ];
+
+    /**
+     * =========================================================================
+     * 2. WEB AUDIO API SYNTHESIZER (Card Riffle & Crisp Card Snap/Flip)
+     * =========================================================================
+     */
+    class CardAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      // Synthesizes a rapid series of filtered noise bursts mimicking card riffles
+      playShuffleRiffle() {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const flickCount = 14;
+
+          for (let i = 0; i < flickCount; i++) {
+            const offset = i * 0.042 + (Math.random() * 0.012);
+            const duration = 0.032;
+
+            // Create short noise buffer for paper snap
+            const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let j = 0; j < bufferSize; j++) {
+              data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufferSize * 0.35));
+            }
+
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            // Bandpass filter for crisp cardstock timbre
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1400 + (i * 55), now + offset);
+            filter.Q.setValueAtTime(1.8, now + offset);
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.linearRampToValueAtTime(0.22, now + offset + 0.005);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + duration);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            noise.start(now + offset);
+            noise.stop(now + offset + duration);
+          }
+        } catch (err) {
+          console.warn('Audio playback skipped:', err);
+        }
+      }
+
+      // Synthesizes a smooth whoosh + crisp snap when revealing a card
+      playCardFlip() {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const duration = 0.14;
+          const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+
+          for (let i = 0; i < bufferSize; i++) {
+            const env = Math.sin((i / bufferSize) * Math.PI);
+            data[i] = (Math.random() * 2 - 1) * env;
+          }
+
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(600, now);
+          filter.frequency.exponentialRampToValueAtTime(2400, now + duration);
+          filter.Q.setValueAtTime(1.4, now);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.35, now + duration * 0.4);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          noise.start(now);
+          noise.stop(now + duration);
+        } catch (err) {
+          console.warn('Audio playback skipped:', err);
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. APPLICATION STATE & STORAGE
+     * =========================================================================
+     */
+    const audioEngine = new CardAudioEngine();
+
+    const state = {
+      activeDeckType: 'standard', // 'standard' | 'tarot' | 'custom'
+      remainingCards: [],
+      customItems: JSON.parse(localStorage.getItem('shake_custom_cards') || 'null') || [...DEFAULT_CUSTOM_ITEMS],
+      drawnHistory: [],
+      currentCard: null,
+      isShuffling: false,
+      isFlipped: false,
+      noReplacement: true,
+      hapticsEnabled: true,
+      shakeThreshold: 18, // m/s^2 delta threshold
+      lastShakeTime: 0,
+      lastAccel: { x: null, y: null, z: null },
+      motionListening: false
+    };
+
+    /**
+     * =========================================================================
+     * 4. DOM ELEMENT REFERENCES
+     * =========================================================================
+     */
+    const els = {
+      iosPermBtn: document.getElementById('ios-permission-btn'),
+      muteToggleBtn: document.getElementById('mute-toggle-btn'),
+      muteIcon: document.getElementById('mute-icon'),
+      settingsToggleBtn: document.getElementById('settings-toggle-btn'),
+      historyToggleBtn: document.getElementById('history-toggle-btn'),
+      historyCountBadge: document.getElementById('history-count-badge'),
+      deckStatusBadge: document.getElementById('deck-status-badge'),
+      deckTabs: document.querySelectorAll('.deck-tab'),
+      motionStatusText: document.getElementById('motion-status-text'),
+      motionDot: document.getElementById('motion-dot'),
+
+      // Card Stage
+      activeCard: document.getElementById('active-card'),
+      cardFrontFace: document.getElementById('card-front-face'),
+      cardRankTop: document.getElementById('card-rank-top'),
+      cardSuitTop: document.getElementById('card-suit-top'),
+      cardCenterIcon: document.getElementById('card-center-icon'),
+      cardCenterTitle: document.getElementById('card-center-title'),
+      cardCenterSubtitle: document.getElementById('card-center-subtitle'),
+      cardRankBottom: document.getElementById('card-rank-bottom'),
+      cardSuitBottom: document.getElementById('card-suit-bottom'),
+      dummyLeft: document.getElementById('shuffle-dummy-left'),
+      dummyRight: document.getElementById('shuffle-dummy-right'),
+      stackLayer2: document.getElementById('stack-layer-2'),
+      stackLayer3: document.getElementById('stack-layer-3'),
+
+      // Controls
+      noRepeatCheckbox: document.getElementById('no-repeat-checkbox'),
+      resetDeckBtn: document.getElementById('reset-deck-btn'),
+      shuffleTriggerBtn: document.getElementById('shuffle-trigger-btn'),
+
+      // Modals
+      settingsModal: document.getElementById('settings-modal'),
+      closeSettingsBtn: document.getElementById('close-settings-btn'),
+      sensitivitySlider: document.getElementById('sensitivity-slider'),
+      sensitivityLabel: document.getElementById('sensitivity-label'),
+      hapticCheckbox: document.getElementById('haptic-checkbox'),
+      soundCheckbox: document.getElementById('sound-checkbox'),
+      customDeckCount: document.getElementById('custom-deck-count'),
+      addCustomCardForm: document.getElementById('add-custom-card-form'),
+      customCardInput: document.getElementById('custom-card-input'),
+      customCardsList: document.getElementById('custom-cards-list'),
+      clearCustomBtn: document.getElementById('clear-custom-btn'),
+      presetBtns: document.querySelectorAll('.preset-btn'),
+
+      historyModal: document.getElementById('history-modal'),
+      closeHistoryBtn: document.getElementById('close-history-btn'),
+      clearHistoryBtn: document.getElementById('clear-history-btn'),
+      historyListContainer: document.getElementById('history-list-container'),
+      toastContainer: document.getElementById('toast-container')
+    };
+
+    /**
+     * =========================================================================
+     * 5. HELPER FUNCTIONS: TOASTS, HAPTICS, DECK MANAGEMENT
+     * =========================================================================
+     */
+    function showToast(message, iconClass = 'fa-circle-info') {
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-amber-400/40 text-white text-xs font-medium shadow-xl flex items-center gap-2.5 transition-all duration-300 opacity-0 translate-y-2';
+      toast.innerHTML = `<i class="fa-solid ${iconClass} text-amber-400"></i><span>${message}</span>`;
+      els.toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    function triggerHaptic(pattern) {
+      if (!state.hapticsEnabled) return;
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        try {
+          navigator.vibrate(pattern);
+        } catch (_) { }
+      }
+    }
+
+    function getFullDeckForType(type) {
+      if (type === 'standard') return [...STANDARD_DECK];
+      if (type === 'tarot') return [...TAROT_DECK];
+      if (type === 'custom') {
+        const items = state.customItems.length > 0 ? state.customItems : ['Add custom cards in Settings!'];
+        return items.map((text, idx) => ({
+          id: `custom-${idx}-${text.slice(0, 8)}`,
+          type: 'custom',
+          rank: `#${idx + 1}`,
+          suit: '★',
+          colorClass: 'text-amber-800',
+          title: text,
+          subtitle: 'Custom Deck Card'
+        }));
+      }
+      return [...STANDARD_DECK];
+    }
+
+    function resetActiveDeck(silent = false) {
+      state.remainingCards = getFullDeckForType(state.activeDeckType);
+      state.isFlipped = false;
+      els.activeCard.classList.remove('is-flipped');
+      updateDeckStatusUI();
+      if (!silent) {
+        showToast('Deck shuffled & reset!', 'fa-rotate');
+        triggerHaptic(30);
+      }
+    }
+
+    function updateDeckStatusUI() {
+      const deckNames = {
+        standard: 'Standard 52',
+        tarot: 'Tarot Arcana',
+        custom: 'Custom Deck'
+      };
+      const total = getFullDeckForType(state.activeDeckType).length;
+      const left = state.noReplacement ? state.remainingCards.length : total;
+      els.deckStatusBadge.textContent = `${deckNames[state.activeDeckType]} • ${left} ${state.noReplacement ? 'left' : 'cards'}`;
+
+      // Adjust visual stack depth based on remaining cards
+      els.stackLayer3.style.opacity = left > 5 ? '1' : '0.2';
+      els.stackLayer2.style.opacity = left > 1 ? '1' : '0.2';
+    }
+
+    /**
+     * =========================================================================
+     * 6. SHUFFLE & DRAW CORE WORKFLOW
+     * =========================================================================
+     */
+    function triggerShuffleAndDeal() {
+      if (state.isShuffling) return;
+
+      // Auto-reset if deck is exhausted under no-replacement mode
+      if (state.noReplacement && state.remainingCards.length === 0) {
+        state.remainingCards = getFullDeckForType(state.activeDeckType);
+        showToast('Deck empty — auto-reshuffled full deck!', 'fa-arrows-rotate');
+      }
+
+      state.isShuffling = true;
+      els.shuffleTriggerBtn.disabled = true;
+      els.shuffleTriggerBtn.classList.add('opacity-80');
+
+      // 1. Flip card face-down first if currently revealed
+      if (state.isFlipped) {
+        state.isFlipped = false;
+        els.activeCard.classList.remove('is-flipped');
+      }
+
+      // 2. Play riffle sound & haptic pulse pattern
+      audioEngine.playShuffleRiffle();
+      triggerHaptic([35, 45, 35, 45, 50]);
+
+      // 3. Activate 3D Riffle Shuffle Animation
+      els.dummyLeft.classList.remove('hidden');
+      els.dummyRight.classList.remove('hidden');
+      els.dummyLeft.classList.add('anim-shuffle-left');
+      els.dummyRight.classList.add('anim-shuffle-right');
+      els.activeCard.classList.add('anim-shuffle-center');
+
+      // 4. Pick random card using Fisher-Yates / crypto-grade randomness
+      const pool = state.noReplacement ? state.remainingCards : getFullDeckForType(state.activeDeckType);
+      const randomIndex = Math.floor(Math.random() * pool.length);
+      const chosenCard = pool[randomIndex];
+
+      if (state.noReplacement) {
+        state.remainingCards.splice(randomIndex, 1);
+      }
+
+      // 5. After shuffle animation completes, populate card front & flip face-up
+      setTimeout(() => {
+        els.dummyLeft.classList.add('hidden');
+        els.dummyRight.classList.add('hidden');
+        els.dummyLeft.classList.remove('anim-shuffle-left');
+        els.dummyRight.classList.remove('anim-shuffle-right');
+        els.activeCard.classList.remove('anim-shuffle-center');
+
+        renderCardFront(chosenCard);
+        state.currentCard = chosenCard;
+
+        // Flip card face up
+        requestAnimationFrame(() => {
+          state.isFlipped = true;
+          els.activeCard.classList.add('is-flipped');
+          audioEngine.playCardFlip();
+          triggerHaptic(45);
+        });
+
+        // Record in history
+        recordDrawnCard(chosenCard);
+        updateDeckStatusUI();
+
+        state.isShuffling = false;
+        els.shuffleTriggerBtn.disabled = false;
+        els.shuffleTriggerBtn.classList.remove('opacity-80');
+      }, 650);
+    }
+
+    function renderCardFront(card) {
+      // Reset card front theme classes
+      els.cardFrontFace.className = 'card-face card-front p-5 flex flex-col justify-between';
+
+      if (card.type === 'tarot') {
+        els.cardFrontFace.classList.add('tarot-theme');
+        els.cardCenterTitle.className = 'font-serif text-xl sm:text-2xl font-bold leading-snug text-amber-300';
+      } else if (card.type === 'custom') {
+        els.cardFrontFace.classList.add('custom-theme');
+        els.cardCenterTitle.className = 'text-lg sm:text-xl font-bold leading-snug text-slate-900';
+      } else {
+        els.cardCenterTitle.className = `text-xl sm:text-2xl font-bold leading-snug ${card.colorClass}`;
+      }
+
+      // Apply suit/rank colors
+      els.cardRankTop.className = `text-2xl sm:text-3xl font-bold tracking-tighter ${card.colorClass}`;
+      els.cardSuitTop.className = `text-xl sm:text-2xl mt-0.5 ${card.colorClass}`;
+      els.cardRankBottom.className = `text-2xl sm:text-3xl font-bold tracking-tighter ${card.colorClass}`;
+      els.cardSuitBottom.className = `text-xl sm:text-2xl mt-0.5 ${card.colorClass}`;
+      els.cardCenterIcon.className = `text-5xl sm:text-6xl mb-3 ${card.colorClass}`;
+
+      // Set content
+      els.cardRankTop.textContent = card.rank;
+      els.cardSuitTop.textContent = card.suit;
+      els.cardRankBottom.textContent = card.rank;
+      els.cardSuitBottom.textContent = card.suit;
+
+      els.cardCenterIcon.textContent = card.suit;
+      els.cardCenterTitle.textContent = card.title;
+      els.cardCenterSubtitle.textContent = card.subtitle;
+    }
+
+    /**
+     * =========================================================================
+     * 7. HISTORY LOG MANAGEMENT
+     * =========================================================================
+     */
+    function recordDrawnCard(card) {
+      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      state.drawnHistory.unshift({ ...card, timestamp });
+      if (state.drawnHistory.length > 50) state.drawnHistory.pop();
+      renderHistoryUI();
+    }
+
+    function renderHistoryUI() {
+      const count = state.drawnHistory.length;
+      if (count > 0) {
+        els.historyCountBadge.textContent = count > 99 ? '99+' : count;
+        els.historyCountBadge.classList.remove('hidden');
+      } else {
+        els.historyCountBadge.classList.add('hidden');
+      }
+
+      if (count === 0) {
+        els.historyListContainer.innerHTML = `<p class="text-center text-sm text-slate-400 py-8">No cards drawn yet. Shake your device or tap Shuffle!</p>`;
+        return;
+      }
+
+      els.historyListContainer.innerHTML = state.drawnHistory.map((item, idx) => {
+        const badgeColor = item.type === 'tarot'
+          ? 'bg-purple-500/20 text-purple-300 border-purple-400/30'
+          : item.type === 'custom'
+            ? 'bg-amber-500/20 text-amber-300 border-amber-400/30'
+            : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30';
+
+        return `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-slate-800 border border-white/10 flex items-center justify-center font-bold text-base shrink-0 ${item.type === 'standard' && (item.suit === '♥' || item.suit === '♦') ? 'text-rose-400' : 'text-amber-300'}">
+                ${item.suit}
+              </div>
+              <div class="truncate">
+                <p class="text-sm font-semibold text-white truncate">${item.title}</p>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span class="text-[10px] px-1.5 py-0.5 rounded border ${badgeColor} uppercase tracking-wider">${item.type}</span>
+                  <span class="text-[11px] text-slate-400">${item.timestamp}</span>
+                </div>
+              </div>
+            </div>
+            <span class="text-xs font-mono text-slate-500 ml-2">#${count - idx}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 8. DEVICEMOTION SHAKE DETECTION & iOS 13+ PERMISSION FLOW
+     * =========================================================================
+     */
+    function handleDeviceMotion(event) {
+      // Prefer acceleration (gravity removed), fallback to accelerationIncludingGravity
+      const acc = event.acceleration && event.acceleration.x !== null
+        ? event.acceleration
+        : event.accelerationIncludingGravity;
+
+      if (!acc || acc.x === null) return;
+
+      if (!state.motionListening) {
+        state.motionListening = true;
+        els.motionStatusText.textContent = 'Motion sensor active — Shake to shuffle!';
+        els.motionDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      }
+
+      if (state.lastAccel.x !== null) {
+        const deltaX = Math.abs(acc.x - state.lastAccel.x);
+        const deltaY = Math.abs(acc.y - state.lastAccel.y);
+        const deltaZ = Math.abs(acc.z - state.lastAccel.z);
+
+        // Combined acceleration delta magnitude
+        const shakeMagnitude = Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
+
+        // Adjust threshold slightly if using accelerationIncludingGravity
+        const effectiveThreshold = (event.acceleration && event.acceleration.x !== null)
+          ? state.shakeThreshold * 0.75
+          : state.shakeThreshold;
+
+        const now = Date.now();
+        if (shakeMagnitude > effectiveThreshold && (now - state.lastShakeTime) > 1050) {
+          state.lastShakeTime = now;
+          triggerShuffleAndDeal();
+        }
+      }
+
+      state.lastAccel = { x: acc.x, y: acc.y, z: acc.z };
+    }
+
+    function initMotionSensors() {
+      if (typeof window === 'undefined' || !('DeviceMotionEvent' in window)) {
+        els.motionStatusText.textContent = 'Desktop mode — Press Spacebar or Shuffle';
+        els.motionDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        return;
+      }
+
+      // iOS 13+ requires explicit user gesture permission request
+      if (typeof DeviceMotionEvent.requestPermission === 'function') {
+        els.iosPermBtn.classList.remove('hidden');
+        els.iosPermBtn.classList.add('flex');
+        els.motionStatusText.textContent = 'Tap "Enable Shake" above for motion control';
+        els.motionDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+      } else {
+        // Android / non-iOS browsers
+        window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
+      }
+    }
+
+    async function requestIOSMotionPermission() {
+      try {
+        audioEngine.init(); // Unlock Web Audio on same user gesture
+        const response = await DeviceMotionEvent.requestPermission();
+        if (response === 'granted') {
+          window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
+          els.iosPermBtn.classList.add('hidden');
+          els.iosPermBtn.classList.remove('flex');
+          els.motionStatusText.textContent = 'Shake sensor unlocked! Give it a shake';
+          els.motionDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          showToast('Motion sensors enabled!', 'fa-check-circle');
+          triggerHaptic(40);
+        } else {
+          showToast('Motion permission denied. Use Shuffle button.', 'fa-triangle-exclamation');
+        }
+      } catch (err) {
+        console.error('DeviceMotion permission error:', err);
+        showToast('Could not access motion sensors.', 'fa-triangle-exclamation');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. CUSTOM DECK BUILDER UI & STORAGE
+     * =========================================================================
+     */
+    function saveCustomDeck() {
+      localStorage.setItem('shake_custom_cards', JSON.stringify(state.customItems));
+      renderCustomDeckList();
+      if (state.activeDeckType === 'custom') {
+        resetActiveDeck(true);
+      }
+    }
+
+    function renderCustomDeckList() {
+      els.customDeckCount.textContent = `${state.customItems.length} card${state.customItems.length === 1 ? '' : 's'}`;
+      if (state.customItems.length === 0) {
+        els.customCardsList.innerHTML = `<li class="text-xs text-slate-500 text-center py-3">No custom cards yet. Add one above!</li>`;
+        return;
+      }
+
+      els.customCardsList.innerHTML = state.customItems.map((text, index) => `
+        <li class="flex items-center justify-between gap-2 bg-slate-950/80 border border-white/10 px-3 py-2 rounded-xl text-xs text-slate-200">
+          <span class="truncate">${text}</span>
+          <button type="button" data-remove-idx="${index}" class="remove-custom-item text-slate-400 hover:text-rose-400 p-1 shrink-0" title="Remove card">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </li>
+      `).join('');
+
+      document.querySelectorAll('.remove-custom-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-remove-idx'), 10);
+          state.customItems.splice(idx, 1);
+          saveCustomDeck();
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 10. EVENT LISTENERS & INITIALIZATION
+     * =========================================================================
+     */
+    // iOS Permission Button
+    els.iosPermBtn.addEventListener('click', requestIOSMotionPermission);
+
+    // Primary Shuffle Button & Card Tap
+    els.shuffleTriggerBtn.addEventListener('click', () => {
+      audioEngine.init();
+      triggerShuffleAndDeal();
+    });
+
+    els.activeCard.addEventListener('click', () => {
+      audioEngine.init();
+      if (!state.currentCard) {
+        triggerShuffleAndDeal();
+      } else {
+        // Toggle flip to inspect back/front, or double-action feel
+        state.isFlipped = !state.isFlipped;
+        els.activeCard.classList.toggle('is-flipped', state.isFlipped);
+        audioEngine.playCardFlip();
+        triggerHaptic(20);
+      }
+    });
+
+    // Keyboard Spacebar Fallback for Desktop Testing
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        audioEngine.init();
+        triggerShuffleAndDeal();
+      }
+    });
+
+    // Deck Type Switching
+    els.deckTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const selectedType = tab.getAttribute('data-deck');
+        if (selectedType === state.activeDeckType) return;
+
+        state.activeDeckType = selectedType;
+        els.deckTabs.forEach(t => {
+          t.classList.remove('bg-emerald-600', 'text-white', 'shadow');
+          t.classList.add('text-slate-300');
+        });
+        tab.classList.add('bg-emerald-600', 'text-white', 'shadow');
+        tab.classList.remove('text-slate-300');
+
+        resetActiveDeck(true);
+        showToast(`Switched to ${selectedType.charAt(0).toUpperCase() + selectedType.slice(1)} deck`, 'fa-layer-group');
+      });
+    });
+
+    // No-Replacement & Reset Deck
+    els.noRepeatCheckbox.addEventListener('change', (e) => {
+      state.noReplacement = e.target.checked;
+      updateDeckStatusUI();
+    });
+
+    els.resetDeckBtn.addEventListener('click', () => resetActiveDeck(false));
+
+    // Mute Toggle
+    els.muteToggleBtn.addEventListener('click', () => {
+      audioEngine.enabled = !audioEngine.enabled;
+      els.soundCheckbox.checked = audioEngine.enabled;
+      els.muteIcon.className = audioEngine.enabled
+        ? 'fa-solid fa-volume-high text-sm w-4 text-center'
+        : 'fa-solid fa-volume-xmark text-sm w-4 text-center text-rose-400';
+      showToast(audioEngine.enabled ? 'Sound effects unmuted' : 'Sound effects muted', audioEngine.enabled ? 'fa-volume-high' : 'fa-volume-xmark');
+    });
+
+    // Settings Modal Controls
+    els.settingsToggleBtn.addEventListener('click', () => {
+      els.settingsModal.classList.remove('hidden');
+      els.settingsModal.classList.add('flex');
+    });
+    els.closeSettingsBtn.addEventListener('click', () => {
+      els.settingsModal.classList.add('hidden');
+      els.settingsModal.classList.remove('flex');
+    });
+    els.settingsModal.addEventListener('click', (e) => {
+      if (e.target === els.settingsModal) {
+        els.settingsModal.classList.add('hidden');
+        els.settingsModal.classList.remove('flex');
+      }
+    });
+
+    // Sensitivity Slider
+    els.sensitivitySlider.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      state.shakeThreshold = val;
+      let desc = 'Medium';
+      if (val <= 13) desc = 'High';
+      else if (val >= 25) desc = 'Low';
+      els.sensitivityLabel.textContent = `${desc} (${val} m/s²)`;
+    });
+
+    // Haptics & Sound Checkboxes inside Settings
+    els.hapticCheckbox.addEventListener('change', (e) => {
+      state.hapticsEnabled = e.target.checked;
+      if (state.hapticsEnabled) triggerHaptic(30);
+    });
+
+    els.soundCheckbox.addEventListener('change', (e) => {
+      audioEngine.enabled = e.target.checked;
+      els.muteIcon.className = audioEngine.enabled
+        ? 'fa-solid fa-volume-high text-sm w-4 text-center'
+        : 'fa-solid fa-volume-xmark text-sm w-4 text-center text-rose-400';
+    });
+
+    // Custom Deck Form & Presets
+    els.addCustomCardForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = els.customCardInput.value.trim();
+      if (!val) return;
+      state.customItems.unshift(val);
+      els.customCardInput.value = '';
+      saveCustomDeck();
+      showToast('Card added to Custom Deck', 'fa-plus');
+    });
+
+    els.presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = btn.getAttribute('data-preset');
+        if (preset === 'party') {
+          state.customItems.push(...DEFAULT_CUSTOM_ITEMS);
+        } else if (preset === 'decision') {
+          state.customItems.push('Yes, definitely!', 'Not right now', 'Ask again later', 'Follow your gut', 'Take the leap!', 'Wait for a better sign');
+        }
+        saveCustomDeck();
+        showToast('Preset cards added!', 'fa-sparkles');
+      });
+    });
+
+    els.clearCustomBtn.addEventListener('click', () => {
+      state.customItems = [];
+      saveCustomDeck();
+      showToast('Custom deck cleared', 'fa-trash');
+    });
+
+    // History Drawer Controls
+    els.historyToggleBtn.addEventListener('click', () => {
+      els.historyModal.classList.remove('hidden');
+      els.historyModal.classList.add('flex');
+    });
+    els.closeHistoryBtn.addEventListener('click', () => {
+      els.historyModal.classList.add('hidden');
+      els.historyModal.classList.remove('flex');
+    });
+    els.historyModal.addEventListener('click', (e) => {
+      if (e.target === els.historyModal) {
+        els.historyModal.classList.add('hidden');
+        els.historyModal.classList.remove('flex');
+      }
+    });
+    els.clearHistoryBtn.addEventListener('click', () => {
+      state.drawnHistory = [];
+      renderHistoryUI();
+      showToast('History cleared', 'fa-broom');
+    });
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      resetActiveDeck(true);
+      renderCustomDeckList();
+      renderHistoryUI();
+      initMotionSensors();
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kisilabs — playground</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Soft Vibrant Ambient Aurora Glow -->
+    <div class="ambient-sky" aria-hidden="true"></div>
+
+    <!-- Top Header: Polaroid + Manifesto Letter Bio (Left) + Centered Gradient Title -->
+    <header class="site-header">
+        <!-- Top-Left Polaroid & Manifesto Letter -->
+        <div class="top-left-manifesto">
+            <!-- Polaroid Photo Frame -->
+            <figure class="polaroid-card" id="polaroid-card" title="Click to toggle photo filter">
+                <div class="polaroid-photo">
+                    <svg viewBox="0 0 120 140" class="portrait-art" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="duskSky" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#60a5fa" />
+                                <stop offset="55%" stop-color="#c084fc" />
+                                <stop offset="100%" stop-color="#fda4af" />
+                            </linearGradient>
+                        </defs>
+                        <rect width="120" height="140" fill="url(#duskSky)" />
+                        <circle cx="92" cy="34" r="14" fill="rgba(255,255,255,0.45)" />
+                        <path d="M0 98 Q35 90 70 96 T120 92 L120 140 L0 140 Z" fill="rgba(30,41,59,0.28)" />
+                        <circle cx="60" cy="64" r="19" fill="#1e293b" />
+                        <path d="M26 140 C26 106 40 92 60 92 C80 92 94 106 94 140 Z" fill="#1e293b" />
+                        <rect x="46" y="61" width="11" height="6" rx="2" fill="none" stroke="#93c5fd"
+                            stroke-width="1.5" />
+                        <rect x="63" y="61" width="11" height="6" rx="2" fill="none" stroke="#93c5fd"
+                            stroke-width="1.5" />
+                        <line x1="57" y1="64" x2="63" y2="64" stroke="#93c5fd" stroke-width="1.5" />
+                    </svg>
+                    <span class="polaroid-glare"></span>
+                </div>
+                <figcaption class="polaroid-caption">Bagas (KiSI)</figcaption>
+            </figure>
+
+            <!-- Paper Manifesto Card -->
+            <div class="manifesto-paper">
+                <div class="manifesto-sheen" aria-hidden="true"></div>
+
+                <div class="manifesto-body">
+                    <p>
+                        I’m <strong>Bagas Dwi Anggoro</strong>, a creative technologist, illustrator, and
+                        software developer crafting under <a href="https://kisilabs.my.id" target="_blank"
+                            rel="noopener">kisilabs</a>.
+                    </p>
+                    <p>
+                        I build for tactile delight, not bloat. From shaders and audio experiments to playful
+                        interfaces, this archive holds small tools and interactive sketches made to spark ideas.
+                    </p>
+                </div>
+
+                <div class="manifesto-footer">
+                    <div class="signature-block">
+                        <svg class="kisi-signature" viewBox="0 0 130 42" fill="none" aria-label="KiSI Signature">
+                            <path
+                                d="M12 32 C15 16, 18 8, 19 6 M13 21 C20 17, 27 11, 31 8 M17 20 C23 23, 28 30, 34 31 C39 32, 43 23, 45 19 C44 25, 45 30, 49 30 C54 30, 61 19, 64 17 C60 22, 66 24, 67 28 C67 31, 61 32, 58 30 M74 20 C73 25, 74 30, 78 29 C84 28, 92 14, 96 7 C93 17, 92 27, 96 29 C101 31, 108 24, 114 22"
+                                stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="46" cy="12" r="1.5" fill="#1e293b" />
+                            <circle cx="76" cy="13" r="1.5" fill="#1e293b" />
+                        </svg>
+                        <span class="sig-subtext">Bagas • kisilabs</span>
+                    </div>
+
+                    <div class="manifesto-links">
+                        <a href="https://github.com/imkisi" target="_blank" rel="noopener">github</a>
+                        <span>·</span>
+                        <a href="https://vgen.co/kisilabs" target="_blank" rel="noopener">vgen</a>
+                        <span>·</span>
+                        <a href="https://instagram.com/gasswi_" target="_blank" rel="noopener">ig</a>
+                    </div>
+                </div>
+
+                <svg class="corner-sketch" viewBox="0 0 140 50" fill="none" aria-hidden="true">
+                    <path
+                        d="M10 46 L135 46 M22 46 L22 28 L38 20 L54 28 L54 46 M54 32 L74 32 L74 46 M82 46 L82 14 L88 6 L94 14 L94 46 M94 26 L122 26 L122 46 M30 34 L34 34 M42 34 L46 34 M102 33 L114 33"
+                        stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Centered Main Page Title with Gradient Accent -->
+        <div class="center-title-wrap">
+            <span class="eyebrow-tag">kisilabs // interactive archive</span>
+            <h1 class="main-title">Playground</h1>
+            <a href="#postcard-section" class="pill-jump-btn">leave a postcard ↓</a>
+        </div>
+
+        <!-- Subtle Right Floating Quick-Nav -->
+        <aside class="quick-pill-bar" aria-label="Quick experiment jump">
+            <a href="#exp-trackpad" class="quick-dot" style="--dot-grad: linear-gradient(135deg, #fb7185, #f43f5e);"
+                title="Mobile Haptic Trackpad">01</a>
+            <a href="#exp-shuffle" class="quick-dot" style="--dot-grad: linear-gradient(135deg, #fbbf24, #d97706);"
+                title="Shake Shuffle Card">02</a>
+            <a href="#exp-noise" class="quick-dot" style="--dot-grad: linear-gradient(135deg, #38bdf8, #2563eb);"
+                title="Noise Receiver">03</a>
+            <a href="#postcard-section" class="quick-dot" style="--dot-grad: linear-gradient(135deg, #34d399, #059669);"
+                title="Postcard Guestbook">✉</a>
+        </aside>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="page-content">
+
+        <!-- Hero App-Tile Stage with Soft Vibrant Gradient Spectrum Strip -->
+        <section class="spectrum-showcase" aria-label="Featured Interactive Tiles">
+            <div class="app-tiles-row">
+                <a href="pages/mobile_haptic_trackpad_simulator.html" class="app-tile tile-blue">
+                    <span class="tile-badge">haptics</span>
+                    <div class="tile-glyph">▦</div>
+                    <span class="tile-name">Trackpad</span>
+                </a>
+
+                <a href="pages/shake_shuffle_card.html" class="app-tile tile-amber">
+                    <span class="tile-badge">physics</span>
+                    <div class="tile-glyph">❖</div>
+                    <span class="tile-name">Shuffle</span>
+                </a>
+
+                <a href="pages/noise_receiver.html" class="app-tile tile-violet">
+                    <span class="tile-badge">audio</span>
+                    <div class="tile-glyph">≈</div>
+                    <span class="tile-name">Receiver</span>
+                </a>
+            </div>
+
+            <div class="vibrant-spectrum-bar" aria-hidden="true"></div>
+        </section>
+
+        <!-- Gamified Stacked Works Section -->
+        <section class="works-section" aria-label="All Playground Experiments">
+            <div class="section-meta">
+                <span>select stage // collectible passes (03)</span>
+                <div class="filter-pills">
+                    <button type="button" class="filter-chip active" data-filter="all">all</button>
+                    <button type="button" class="filter-chip" data-filter="haptics">touch</button>
+                    <button type="button" class="filter-chip" data-filter="physics">motion</button>
+                    <button type="button" class="filter-chip" data-filter="audio">audio</button>
+                    <button type="button" class="sfx-toggle active" id="sfx-toggle" title="Toggle UI hover sound">sfx:
+                        on</button>
+                </div>
+            </div>
+
+            <div class="stacked-tickets-list">
+
+                <!-- TICKET 01: Ribbon & Espresso Stub (Mobile Haptic Trackpad) -->
+                <article class="ticket-strip ticket-theme-ribbon" id="exp-trackpad" data-category="haptics">
+                    <div class="game-cursor-bracket" aria-hidden="true">▶ STAGE 01</div>
+
+                    <div class="ticket-top-decor">
+                        <span class="pill-sticker sticker-coral">KISILABS // EXP.01</span>
+                        <span class="pill-time">STATUS: INTERACTIVE // TOUCH-API</span>
+                        <span class="apple-peel" aria-hidden="true"></span>
+                    </div>
+
+                    <div class="ticket-body">
+                        <div class="ticket-left-brand">
+                            <span class="brand-code">KISI.LABS</span>
+                            <span class="brand-sub">HAPTIC SIM</span>
+                        </div>
+
+                        <div class="ticket-divider-line"></div>
+
+                        <div class="ticket-center-copy">
+                            <h3 class="ticket-headline">“Haptic Trackpad”</h3>
+                            <p class="ticket-desc">Tactile cursor surface & vibration pulse simulator for mobile
+                                viewports.</p>
+                        </div>
+
+                        <div class="ticket-right-stub stub-espresso">
+                            <div class="stub-meta">
+                                <span>LIVE PREVIEW</span>
+                                <a href="pages/mobile_haptic_trackpad_simulator.html" class="launch-badge">PLAY ↗</a>
+                            </div>
+                            <a class="preview-card" href="pages/mobile_haptic_trackpad_simulator.html">
+                                <iframe src="pages/mobile_haptic_trackpad_simulator.html"
+                                    title="Mobile trackpad simulation preview" loading="lazy" scrolling="no"></iframe>
+                                <div class="preview-hover"><span>Enter Stage →</span></div>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- TICKET 02: Binder-Clipped Stacked Note & Yellow Stub (Shake Shuffle Card) -->
+                <article class="ticket-strip ticket-theme-clip" id="exp-shuffle" data-category="physics">
+                    <div class="game-cursor-bracket" aria-hidden="true">▶ STAGE 02</div>
+
+                    <div class="ticket-top-decor align-right">
+                        <span class="pill-time pill-dark">GESTURE: DEVICEMOTION // +60FPS</span>
+                    </div>
+
+                    <div class="ticket-body body-cocoa">
+                        <div class="clipped-note-stack">
+                            <div class="binder-clip" aria-hidden="true"><span></span></div>
+                            <div class="note-sheet sheet-back"></div>
+                            <div class="note-sheet sheet-front">
+                                <span class="note-tag">EXP <em>02</em></span>
+                                <span class="note-label">DECK ENGINE</span>
+                            </div>
+                        </div>
+
+                        <div class="ticket-center-copy copy-light">
+                            <h3 class="ticket-headline">“Shake & Shuffle”</h3>
+                            <p class="ticket-desc">Accelerometer card shuffling with 3D flips & synthesized audio
+                                feedback.</p>
+                        </div>
+
+                        <div class="ticket-right-stub stub-canary">
+                            <div class="stub-meta dark-text">
+                                <span>52-CARD / TAROT</span>
+                                <a href="pages/shake_shuffle_card.html" class="launch-badge dark-pill">PLAY ↗</a>
+                            </div>
+                            <a class="preview-card" href="pages/shake_shuffle_card.html">
+                                <iframe src="pages/shake_shuffle_card.html" title="Shake shuffle card preview"
+                                    loading="lazy" scrolling="no"></iframe>
+                                <div class="preview-hover"><span>Enter Stage →</span></div>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- TICKET 03: Confetti & Tote-Bag Handle Stub (Noise Receiver) -->
+                <article class="ticket-strip ticket-theme-tote" id="exp-noise" data-category="audio">
+                    <div class="game-cursor-bracket" aria-hidden="true">▶ STAGE 03</div>
+
+                    <div class="ticket-top-decor">
+                        <span class="pill-time pill-dark">SIGNAL: WEB AUDIO // SPECTRUM</span>
+                        <div class="confetti-cluster" aria-hidden="true">
+                            <span class="conf-arc"></span>
+                            <span class="conf-dot"></span>
+                            <span class="conf-ring"></span>
+                        </div>
+                    </div>
+
+                    <div class="ticket-body body-pastel-rim">
+                        <div class="clipped-note-stack">
+                            <div class="binder-clip" aria-hidden="true"><span></span></div>
+                            <div class="note-sheet sheet-back"></div>
+                            <div class="note-sheet sheet-front">
+                                <span class="note-tag accent-blue">EXP <em>03</em></span>
+                                <span class="note-label">DSP / FSK</span>
+                            </div>
+                        </div>
+
+                        <div class="ticket-center-copy">
+                            <span class="price-tag-sticker">LIVE DSP</span>
+                            <h3 class="ticket-headline dual-tone">
+                                “<span class="tone-red">Noise</span> <span class="tone-blue">Receiver</span>”<span
+                                    class="tone-red">!</span>
+                            </h3>
+                            <p class="ticket-desc">Acoustic frequency demodulator & real-time waveform visualizer.</p>
+                        </div>
+
+                        <div class="ticket-right-stub stub-tote-bag">
+                            <div class="tote-handles" aria-hidden="true"></div>
+                            <div class="stub-meta dark-text">
+                                <span>AUDIO LAB</span>
+                                <a href="pages/noise_receiver.html" class="launch-badge dark-pill">PLAY ↗</a>
+                            </div>
+                            <a class="preview-card" href="pages/noise_receiver.html">
+                                <iframe src="pages/noise_receiver.html" title="Noise receiver preview" loading="lazy"
+                                    scrolling="no"></iframe>
+                                <div class="preview-hover"><span>Enter Stage →</span></div>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- =========================================================
+             INTERACTIVE 3D FLIP POSTCARD GUESTBOOK AT THE BOTTOM
+             ========================================================= -->
+        <section class="postcard-section" id="postcard-section" aria-label="Postcard Guestbook">
+            <div class="postcard-intro">
+                <span class="eyebrow-tag">postcard place</span>
+                <h2>Send a note to KiSI</h2>
+                <p>Drag or tap a stamp, sketch a mini doodle signature, flip the card, and slide to dispatch.</p>
+            </div>
+
+            <!-- Interactive Toolbar above Postcard -->
+            <div class="postcard-controls-bar">
+                <div class="paper-tint-picker" role="group" aria-label="Choose paper stock">
+                    <button type="button" class="tint-dot active" data-paper="#f4f0e6" style="background:#f4f0e6;"
+                        title="Warm Cream Paper"></button>
+                    <button type="button" class="tint-dot" data-paper="#eef6ff" style="background:#eef6ff;"
+                        title="Sky Air-Mail Paper"></button>
+                    <button type="button" class="tint-dot" data-paper="#fdf2f8" style="background:#fdf2f8;"
+                        title="Blush Sakura Paper"></button>
+                </div>
+
+                <button type="button" class="flip-card-btn" id="flip-postcard-btn">
+                    ↻ flip postcard front / back
+                </button>
+            </div>
+
+            <div class="postcard-wrapper">
+                <!-- Collectible Stamps Peeking Above the Card -->
+                <div class="stamps-rack" aria-label="Choose or drag a stamp">
+                    <button type="button" class="stamp active" draggable="true" data-stamp="★" data-label="STAR"
+                        style="--s-bg: #134e3a; --s-fg: #6ee7b7;" title="Click or drag Emerald Star Stamp">★</button>
+                    <button type="button" class="stamp" draggable="true" data-stamp="♫" data-label="WAVE"
+                        style="--s-bg: #dbeafe; --s-fg: #1d4ed8;" title="Click or drag Sky Audio Stamp">♫</button>
+                    <button type="button" class="stamp" draggable="true" data-stamp="✦" data-label="SPARK"
+                        style="--s-bg: #fce7f3; --s-fg: #be185d;" title="Click or drag Rose Sparkle Stamp">✦</button>
+                    <button type="button" class="stamp" draggable="true" data-stamp="⚡" data-label="VOLT"
+                        style="--s-bg: #fef3c7; --s-fg: #b45309;" title="Click or drag Amber Volt Stamp">⚡</button>
+                </div>
+
+                <!-- 3D Flip Container -->
+                <div class="postcard-flip-scene" id="postcard-scene">
+                    <div class="postcard-flipper">
+
+                        <!-- FRONT / WRITING SIDE -->
+                        <div class="postcard-face postcard-front" id="postcard-paper">
+                            <button type="button" class="washi-tape" id="washi-tape"
+                                title="Click to toggle washi tape style">KISILABS AIR-MAIL</button>
+
+                            <div class="postcard-grid">
+                                <div class="postcard-left">
+                                    <div class="greeting-row">
+                                        <label class="serif-greeting" for="postcard-msg">Dear KiSI,</label>
+                                        <span class="char-counter" id="char-counter">0 / 180</span>
+                                    </div>
+                                    <textarea id="postcard-msg" maxlength="180" rows="4"
+                                        placeholder="Write something about the experiments or leave an idea..."></textarea>
+
+                                    <div class="doodle-pad-wrap">
+                                        <div class="doodle-header">
+                                            <span>sign or doodle here:</span>
+                                            <button type="button" id="clear-doodle-btn">clear</button>
+                                        </div>
+                                        <canvas id="doodle-canvas" width="240" height="48"></canvas>
+                                    </div>
+                                </div>
+
+                                <div class="postcard-right">
+                                    <div class="stamp-area">
+                                        <div class="postmark-ink" id="postmark-ink" aria-hidden="true">
+                                            <span>SEMARANG</span>
+                                            <small id="postmark-date">05 DEC 2026</small>
+                                        </div>
+                                        <div class="stamp-slot" id="applied-stamp"
+                                            title="Drop or click a stamp to apply">★</div>
+                                    </div>
+
+                                    <div class="sender-fields">
+                                        <span class="from-label">From</span>
+                                        <input type="text" id="sender-name" placeholder="Your name, if you like">
+                                        <input type="text" id="sender-link" placeholder="Your site or @handle">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="postcard-bottom">
+                                <div class="mood-buttons" role="group" aria-label="Select mood">
+                                    <button type="button" class="mood-btn" data-mood="☹" title="Curious">☹</button>
+                                    <button type="button" class="mood-btn active" data-mood="☺"
+                                        title="Inspired">☺</button>
+                                    <button type="button" class="mood-btn" data-mood="☻" title="Hyped">☻</button>
+                                </div>
+
+                                <div class="slide-track" id="slide-track">
+                                    <div class="slide-thumb" id="slide-thumb" role="slider"
+                                        aria-label="Slide to send postcard" tabindex="0">➤</div>
+                                    <span class="slide-label" id="slide-label">Slide to stamp & send</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BACK / ILLUSTRATED COVER SIDE -->
+                        <div class="postcard-face postcard-back">
+                            <div class="postcard-art-cover">
+                                <span class="cover-badge">GREETINGS FROM KISILABS PLAYGROUND</span>
+                                <h3 class="cover-title">Tactile Code & Curious Experiments</h3>
+                                <p class="cover-sub">Semarang • Kendal • Web Sandbox 2026</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Dispatched Postcards Wall -->
+                <div class="dispatched-wall" id="dispatched-wall" aria-live="polite"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Soft Grounded Footer -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>looking for my main portfolio? visit <a href="https://kisilabs.my.id" target="_blank"
+                    rel="noopener">kisilabs.my.id</a></span>
+            <span>created by bagas dwi anggoro (kisi) • 2026</span>
+        </div>
+    </footer>
+
+    <script>
+        // Safe storage helper (prevents crashes on strict file:// origins)
+        const storage = {
+            get(key, fallback) {
+                try {
+                    const val = localStorage.getItem(key);
+                    return val ? JSON.parse(val) : fallback;
+                } catch (_) {
+                    return fallback;
+                }
+            },
+            set(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                } catch (_) { }
+            }
+        };
+
+        // 1. Subtle Game-Menu Hover Sound (Web Audio API)
+        let sfxEnabled = true;
+        let audioCtx = null;
+        const sfxBtn = document.getElementById('sfx-toggle');
+
+        if (sfxBtn) {
+            sfxBtn.addEventListener('click', () => {
+                sfxEnabled = !sfxEnabled;
+                sfxBtn.classList.toggle('active', sfxEnabled);
+                sfxBtn.textContent = sfxEnabled ? 'sfx: on' : 'sfx: off';
+            });
+        }
+
+        function playMenuTick(pitch = 520, type = 'triangle') {
+            if (!sfxEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, audioCtx.currentTime + 0.045);
+
+                gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.06);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.065);
+            } catch (_) { }
+        }
+
+        // 2. Top-Left Polaroid Interactive Filter
+        const polaroidCard = document.getElementById('polaroid-card');
+        if (polaroidCard) {
+            const photoFilters = [
+                'none',
+                'sepia(0.35) contrast(1.05)',
+                'hue-rotate(35deg) saturate(1.25)',
+                'grayscale(0.85) contrast(1.15)'
+            ];
+            let filterIdx = 0;
+            polaroidCard.addEventListener('click', () => {
+                filterIdx = (filterIdx + 1) % photoFilters.length;
+                const art = polaroidCard.querySelector('.portrait-art');
+                if (art) art.style.filter = photoFilters[filterIdx];
+                playMenuTick(640, 'sine');
+            });
+        }
+
+        // 3. Game-Menu Interactive Parallax & Pop-Out State per Card
+        const tickets = document.querySelectorAll('.ticket-strip');
+        tickets.forEach((ticket, idx) => {
+            ticket.addEventListener('mouseenter', () => {
+                playMenuTick(440 + idx * 75);
+            });
+
+            ticket.addEventListener('mousemove', (e) => {
+                const rect = ticket.getBoundingClientRect();
+                const nx = ((e.clientX - rect.left) / rect.width) - 0.5;
+                const ny = ((e.clientY - rect.top) / rect.height) - 0.5;
+                ticket.style.setProperty('--mx', nx.toFixed(3));
+                ticket.style.setProperty('--my', ny.toFixed(3));
+            });
+
+            ticket.addEventListener('mouseleave', () => {
+                ticket.style.setProperty('--mx', '0');
+                ticket.style.setProperty('--my', '0');
+            });
+        });
+
+        // 4. Category Filter Pills
+        document.querySelectorAll('.filter-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                playMenuTick(660);
+                document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                const filter = chip.dataset.filter;
+
+                tickets.forEach(ticket => {
+                    ticket.style.display = (filter === 'all' || ticket.dataset.category === filter) ? 'block' : 'none';
+                });
+            });
+        });
+
+        // 5. Interactive Postcard Logic
+        const postmarkDateEl = document.getElementById('postmark-date');
+        if (postmarkDateEl) {
+            postmarkDateEl.textContent = new Date().toLocaleDateString('en-GB', {
+                day: '2-digit', month: 'short', year: 'numeric'
+            }).toUpperCase();
+        }
+
+        // 5a. Paper Tint Switcher
+        const postcardPaper = document.getElementById('postcard-paper');
+        document.querySelectorAll('.tint-dot').forEach(dot => {
+            dot.addEventListener('click', () => {
+                document.querySelectorAll('.tint-dot').forEach(d => d.classList.remove('active'));
+                dot.classList.add('active');
+                postcardPaper.style.backgroundColor = dot.dataset.paper;
+                playMenuTick(580, 'sine');
+            });
+        });
+
+        // 5b. 3D Flip Front / Back
+        const postcardScene = document.getElementById('postcard-scene');
+        const flipBtn = document.getElementById('flip-postcard-btn');
+        if (flipBtn && postcardScene) {
+            flipBtn.addEventListener('click', () => {
+                postcardScene.classList.toggle('is-flipped');
+                playMenuTick(490, 'triangle');
+            });
+        }
+
+        // 5c. Washi Tape Style Cycler
+        const washiTape = document.getElementById('washi-tape');
+        if (washiTape) {
+            const washiStyles = [
+                { text: 'KISILABS AIR-MAIL', bg: 'rgba(251, 113, 133, 0.35)', color: '#9f1239' },
+                { text: 'PRIORITY // STUDIO', bg: 'rgba(56, 189, 248, 0.35)', color: '#075985' },
+                { text: 'HANDCRAFTED WEB', bg: 'rgba(167, 243, 208, 0.55)', color: '#065f46' }
+            ];
+            let washiIdx = 0;
+            washiTape.addEventListener('click', () => {
+                washiIdx = (washiIdx + 1) % washiStyles.length;
+                washiTape.textContent = washiStyles[washiIdx].text;
+                washiTape.style.backgroundColor = washiStyles[washiIdx].bg;
+                washiTape.style.color = washiStyles[washiIdx].color;
+                playMenuTick(700, 'sine');
+            });
+        }
+
+        // 5d. Click OR Drag-and-Drop Stamp Selection
+        const appliedStamp = document.getElementById('applied-stamp');
+        const postmarkInk = document.getElementById('postmark-ink');
+        let currentStampSymbol = '★';
+        let currentStampBg = '#134e3a';
+        let currentStampFg = '#6ee7b7';
+        let draggedStampBtn = null;
+
+        function applyStampFromBtn(btn) {
+            if (!btn || !appliedStamp) return;
+            document.querySelectorAll('.stamp').forEach(s => s.classList.remove('active'));
+            btn.classList.add('active');
+            currentStampSymbol = btn.dataset.stamp;
+            currentStampBg = btn.style.getPropertyValue('--s-bg');
+            currentStampFg = btn.style.getPropertyValue('--s-fg');
+
+            appliedStamp.textContent = currentStampSymbol;
+            appliedStamp.style.backgroundColor = currentStampBg;
+            appliedStamp.style.color = currentStampFg;
+
+            appliedStamp.classList.remove('stamp-thump');
+            if (postmarkInk) postmarkInk.classList.remove('ink-active');
+            void appliedStamp.offsetWidth;
+            appliedStamp.classList.add('stamp-thump');
+            if (postmarkInk) postmarkInk.classList.add('ink-active');
+            playMenuTick(360, 'sine');
+        }
+
+        document.querySelectorAll('.stamp').forEach(btn => {
+            btn.addEventListener('click', () => applyStampFromBtn(btn));
+            btn.addEventListener('dragstart', (e) => {
+                draggedStampBtn = btn;
+                if (e.dataTransfer) e.dataTransfer.setData('text/plain', btn.dataset.label || '');
+            });
+        });
+
+        if (appliedStamp) {
+            appliedStamp.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                appliedStamp.classList.add('is-drop-target');
+            });
+            appliedStamp.addEventListener('dragleave', () => {
+                appliedStamp.classList.remove('is-drop-target');
+            });
+            appliedStamp.addEventListener('drop', (e) => {
+                e.preventDefault();
+                appliedStamp.classList.remove('is-drop-target');
+                if (draggedStampBtn) applyStampFromBtn(draggedStampBtn);
+            });
+        }
+
+        // 5e. Character Counter
+        const msgInput = document.getElementById('postcard-msg');
+        const charCounter = document.getElementById('char-counter');
+        if (msgInput && charCounter) {
+            msgInput.addEventListener('input', () => {
+                charCounter.textContent = `${msgInput.value.length} / 180`;
+            });
+        }
+
+        // 5f. Mini Signature / Doodle Pad
+        const doodleCanvas = document.getElementById('doodle-canvas');
+        const dCtx = doodleCanvas ? doodleCanvas.getContext('2d') : null;
+        let drawing = false;
+        let hasDoodle = false;
+
+        if (doodleCanvas && dCtx) {
+            dCtx.strokeStyle = '#1e293b';
+            dCtx.lineWidth = 2;
+            dCtx.lineCap = 'round';
+            dCtx.lineJoin = 'round';
+
+            const getCanvasPos = (e) => {
+                const rect = doodleCanvas.getBoundingClientRect();
+                return {
+                    x: (e.clientX - rect.left) * (doodleCanvas.width / rect.width),
+                    y: (e.clientY - rect.top) * (doodleCanvas.height / rect.height)
+                };
+            };
+
+            doodleCanvas.addEventListener('pointerdown', (e) => {
+                drawing = true;
+                hasDoodle = true;
+                doodleCanvas.setPointerCapture(e.pointerId);
+                const p = getCanvasPos(e);
+                dCtx.beginPath();
+                dCtx.moveTo(p.x, p.y);
+            });
+            doodleCanvas.addEventListener('pointermove', (e) => {
+                if (!drawing) return;
+                const p = getCanvasPos(e);
+                dCtx.lineTo(p.x, p.y);
+                dCtx.stroke();
+            });
+            const stopDraw = () => { drawing = false; };
+            doodleCanvas.addEventListener('pointerup', stopDraw);
+            doodleCanvas.addEventListener('pointercancel', stopDraw);
+
+            document.getElementById('clear-doodle-btn')?.addEventListener('click', () => {
+                dCtx.clearRect(0, 0, doodleCanvas.width, doodleCanvas.height);
+                hasDoodle = false;
+            });
+        }
+
+        // 5g. Mood Reaction Toggle
+        let currentMood = '☺';
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mood-btn').forEach(m => m.classList.remove('active'));
+                btn.classList.add('active');
+                currentMood = btn.dataset.mood;
+                playMenuTick(620, 'sine');
+            });
+        });
+
+        // 5h. Slide-to-Send (Supports Dragging + Direct Click)
+        const slideTrack = document.getElementById('slide-track');
+        const slideThumb = document.getElementById('slide-thumb');
+        const slideLabel = document.getElementById('slide-label');
+        const dispatchedWall = document.getElementById('dispatched-wall');
+        const savedNotes = storage.get('kisilabs_postcards', []);
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function renderDispatchedNotes() {
+            if (!dispatchedWall) return;
+            if (!savedNotes.length) {
+                dispatchedWall.innerHTML = '';
+                return;
+            }
+            dispatchedWall.innerHTML = `
+                <div class="wall-label">recent dispatched postcards (${savedNotes.length})</div>
+                <div class="sent-cards-row">
+                    ${savedNotes.slice(0, 3).map(item => `
+                        <div class="mini-sent-card">
+                            <div class="mini-card-top">
+                                <span class="mini-stamp" style="background:${item.bg};color:${item.fg};">${item.stamp}</span>
+                                <span class="mini-mood">${item.mood}</span>
+                            </div>
+                            <p class="mini-msg">“${escapeHtml(item.msg)}”</p>${item.doodle ? `<img src="${item.doodle}" alt="Visitor signature" class="mini-doodle" />` : ''}
+                            <div class="mini-sender">— ${escapeHtml(item.sender || 'Anonymous Explorer')}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        renderDispatchedNotes();
+
+        function dispatchPostcard() {
+            const maxX = Math.max(4, slideTrack.clientWidth - slideThumb.clientWidth - 8);
+            slideThumb.style.left = `${maxX}px`;
+            slideTrack.classList.add('is-sent');
+            slideLabel.textContent = 'Stamped & Dispatched!';
+            if (postmarkInk) postmarkInk.classList.add('ink-active');
+            playMenuTick(780, 'triangle');
+
+            const textVal = (msgInput?.value || '').trim() || 'Love the tactile playground vibes!';
+            const senderVal = (document.getElementById('sender-name')?.value || '').trim();
+            const doodleData = (hasDoodle && doodleCanvas) ? doodleCanvas.toDataURL('image/png') : '';
+
+            savedNotes.unshift({
+                msg: textVal,
+                sender: senderVal,
+                stamp: currentStampSymbol,
+                bg: currentStampBg,
+                fg: currentStampFg,
+                mood: currentMood,
+                doodle: doodleData
+            });
+            storage.set('kisilabs_postcards', savedNotes.slice(0, 6));
+            renderDispatchedNotes();
+
+            setTimeout(() => {
+                slideThumb.style.left = '4px';
+                slideTrack.classList.remove('is-sent');
+                slideLabel.textContent = 'Slide to stamp & send';
+                if (msgInput) msgInput.value = '';
+                if (charCounter) charCounter.textContent = '0 / 180';
+                if (dCtx && doodleCanvas) {
+                    dCtx.clearRect(0, 0, doodleCanvas.width, doodleCanvas.height);
+                    hasDoodle = false;
+                }
+            }, 1800);
+        }
+
+        if (slideTrack && slideThumb && slideLabel) {
+            let isSliding = false;
+            let dragOffsetX = 0;
+            let movedDistance = 0;
+
+            slideThumb.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                isSliding = true;
+                movedDistance = 0;
+                slideThumb.setPointerCapture(e.pointerId);
+                const thumbRect = slideThumb.getBoundingClientRect();
+                dragOffsetX = e.clientX - thumbRect.left;
+            });
+
+            slideThumb.addEventListener('pointermove', (e) => {
+                if (!isSliding) return;
+                const trackRect = slideTrack.getBoundingClientRect();
+                const maxX = Math.max(4, trackRect.width - slideThumb.offsetWidth - 8);
+                const rawLeft = e.clientX - trackRect.left - dragOffsetX;
+                const nextX = Math.max(4, Math.min(rawLeft, maxX));
+                movedDistance = Math.max(movedDistance, nextX - 4);
+                slideThumb.style.left = `${nextX}px`;
+
+                if (nextX >= maxX - 6) {
+                    isSliding = false;
+                    dispatchPostcard();
+                }
+            });
+
+            const endSlide = () => {
+                if (!isSliding) return;
+                isSliding = false;
+                if (movedDistance < 10) {
+                    dispatchPostcard();
+                } else {
+                    slideThumb.style.left = '4px';
+                }
+            };
+            slideThumb.addEventListener('pointerup', endSlide);
+            slideThumb.addEventListener('pointercancel', () => {
+                isSliding = false;
+                slideThumb.style.left = '4px';
+            });
+        }
+    </script>
+</body>
+
+</html>

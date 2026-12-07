@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SONIC-CRYPT // Pocket Acoustic Modem</title>
+  <style>
+    :root {
+      /* 1980s Pocket Hardware / Braun-Inspired Warm Chassis */
+      --chassis-bg: #e4dfd3;
+      --chassis-panel: #d5cfc1;
+      --chassis-border: #b5ae9e;
+      --chassis-shadow: #9b9484;
+      --chassis-highlight: #f5f2eb;
+
+      /* Retro Olive/Amber Segmented LCD Screen */
+      --lcd-bg: #262e23;
+      --lcd-border: #161b14;
+      --lcd-text: #a8e063;
+      --lcd-dim: #4c5e44;
+      --lcd-amber: #ffb84d;
+      --lcd-red: #ff6b6b;
+
+      /* Tactile Hardware Keycaps */
+      --key-light: #f0ece3;
+      --key-border: #9f9888;
+      --key-orange: #e05a2b;
+      --key-orange-dark: #a63d18;
+      --key-teal: #257a72;
+      --key-teal-dark: #164f4a;
+      --key-dark: #333538;
+      --key-dark-shadow: #1b1c1e;
+
+      --ink: #252320;
+      --ink-muted: #635e56;
+      --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #2c2b29;
+      background-image: radial-gradient(#3b3936 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* Main Pocket Handheld Console */
+    .console {
+      width: 100%;
+      max-width: 500px;
+      background: var(--chassis-bg);
+      border: 2px solid var(--chassis-border);
+      border-radius: 16px;
+      box-shadow:
+        inset 0 2px 0 var(--chassis-highlight),
+        0 14px 32px rgba(0, 0, 0, 0.55),
+        0 4px 0 var(--chassis-shadow);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Branding & Speaker Grille */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--chassis-border);
+      padding-bottom: 10px;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .power-led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #e05a2b;
+      box-shadow: 0 0 6px #e05a2b;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .speaker-grille {
+      display: grid;
+      grid-template-columns: repeat(5, 4px);
+      gap: 4px;
+    }
+
+    .speaker-grille span {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #7b7569;
+      box-shadow: inset 0 1px 1px rgba(0,0,0,0.6);
+    }
+
+    /* Retro LCD Display Window */
+    .lcd-bezel {
+      background: #1c211a;
+      padding: 8px;
+      border-radius: 10px;
+      border: 2px solid var(--chassis-shadow);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
+
+    .lcd-screen {
+      background: var(--lcd-bg);
+      border: 1px solid var(--lcd-border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: var(--lcd-text);
+      font-family: var(--font-mono);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lcd-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+
+    .lcd-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .lcd-status {
+      font-weight: 700;
+    }
+
+    .lcd-status.warn { color: var(--lcd-amber); }
+    .lcd-status.err { color: var(--lcd-red); }
+
+    .lcd-main-readout {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 8px;
+    }
+
+    /* Segmented Signal / Progress Bar */
+    .lcd-meter {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+      height: 10px;
+    }
+
+    .lcd-seg {
+      background: var(--lcd-dim);
+      border-radius: 1px;
+      transition: background 0.06s;
+    }
+
+    .lcd-seg.on {
+      background: var(--lcd-text);
+      box-shadow: 0 0 5px rgba(168, 224, 99, 0.6);
+    }
+
+    .lcd-seg.peak {
+      background: var(--lcd-amber);
+      box-shadow: 0 0 5px rgba(255, 184, 77, 0.6);
+    }
+
+    /* Shared Passphrase Strip */
+    .field-group {
+      background: var(--chassis-panel);
+      border: 1px solid var(--chassis-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: inset 0 1px 0 var(--chassis-highlight);
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      background: #f6f4ee;
+      border: 1.5px solid var(--key-border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--key-teal);
+      background: #ffffff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 88px;
+    }
+
+    /* Tactile Mechanical Buttons */
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--key-light);
+      border: 1.5px solid var(--key-border);
+      border-radius: 7px;
+      padding: 9px 12px;
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 3px 0 var(--key-border);
+      transition: transform 0.06s, box-shadow 0.06s, background 0.1s;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 1px 0 var(--key-border);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+
+    .btn-orange {
+      background: var(--key-orange);
+      border-color: var(--key-orange-dark);
+      color: #ffffff;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 3px 0 var(--key-orange-dark);
+    }
+
+    .btn-orange:active:not(:disabled) {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 1px 0 var(--key-orange-dark);
+    }
+
+    .btn-teal {
+      background: var(--key-teal);
+      border-color: var(--key-teal-dark);
+      color: #ffffff;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 3px 0 var(--key-teal-dark);
+    }
+
+    .btn-teal:active:not(:disabled) {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 1px 0 var(--key-teal-dark);
+    }
+
+    .btn-dark {
+      background: var(--key-dark);
+      border-color: var(--key-dark-shadow);
+      color: #f4f2ed;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 3px 0 var(--key-dark-shadow);
+    }
+
+    .btn-dark:active:not(:disabled) {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 1px 0 var(--key-dark-shadow);
+    }
+
+    /* Mode Selector Rocker Switch */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--chassis-panel);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--chassis-border);
+    }
+
+    .mode-tab {
+      padding: 9px;
+      border-radius: 7px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .mode-tab.active {
+      background: var(--key-light);
+      color: var(--ink);
+      border-color: var(--key-border);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 2px 0 var(--key-border);
+    }
+
+    /* File Drop / Picker Strip */
+    .file-strip {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ebe6da;
+      border: 1.5px dashed var(--key-border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+
+    .file-strip.dragover {
+      border-color: var(--key-orange);
+      background: #f5ebe6;
+    }
+
+    /* Hardware Toggle Checkbox */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--chassis-border);
+      font-size: 11px;
+      color: var(--ink);
+    }
+
+    .switch-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--key-orange);
+      cursor: pointer;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Decoded Output Box */
+    .rx-output {
+      margin-top: 10px;
+      background: #f6f4ee;
+      border: 1.5px solid var(--key-border);
+      border-radius: 7px;
+      padding: 10px;
+      min-height: 92px;
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .rx-output.empty {
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .rx-footer-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 10px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="console">
+    <!-- Top Hardware Header -->
+    <div class="top-bar">
+      <div>
+        <div class="brand-title">
+          <span class="power-led" id="powerLed"></span>
+          <span>SONIC-CRYPT // MK-II</span>
+        </div>
+        <div class="brand-sub">AES-256-GCM · 4-FSK ACOUSTIC TRANSCEIVER</div>
+      </div>
+      <div class="speaker-grille" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Segmented Retro LCD Readout -->
+    <div class="lcd-bezel">
+      <div class="lcd-screen">
+        <div class="lcd-row-top">
+          <span class="lcd-status" id="lcdStatus">STATUS: STANDBY</span>
+          <span id="lcdMeta">OFFLINE · 32 BPS</span>
+        </div>
+        <div class="lcd-main-readout" id="lcdReadout">READY FOR ENCRYPTED AUDIO TRANSFER</div>
+        <div class="lcd-meter" id="lcdMeter" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- Shared Passphrase Key -->
+    <div class="field-group">
+      <div class="field-label">
+        <span>Shared Secret Key (PBKDF2 + AES-GCM)</span>
+        <span id="payloadEstBadge">EST: 1.6s</span>
+      </div>
+      <div class="input-row">
+        <input type="password" id="passphraseInput" value="pocket-cipher-88" placeholder="Enter shared passphrase..." />
+        <button type="button" class="btn btn-sm" id="togglePassBtn">SHOW</button>
+      </div>
+    </div>
+
+    <!-- SEND / RECEIVE Mode Switch -->
+    <div class="mode-switch">
+      <button type="button" class="mode-tab active" id="tabSendBtn">▲ SEND (TX)</button>
+      <button type="button" class="mode-tab" id="tabRecvBtn">▼ RECEIVE (RX)</button>
+    </div>
+
+    <!-- SEND PANEL -->
+    <section class="field-group" id="sendPanel">
+      <div class="field-label">
+        <span id="txSourceLabel">Message Text or Small File (&le; 4 KB)</span>
+        <button type="button" class="btn btn-sm hidden" id="clearFileBtn">CLEAR FILE</button>
+      </div>
+
+      <textarea id="txTextInput" placeholder="Type secret text to encrypt into sound...">Package secured at 21:30. Key verified.</textarea>
+
+      <div class="file-strip" id="fileDropzone">
+        <span id="fileLabel">Drop a small file here or attach &rarr;</span>
+        <button type="button" class="btn btn-sm" id="pickFileBtn">ATTACH FILE</button>
+        <input type="file" id="txFileInput" class="hidden" />
+      </div>
+
+      <label class="switch-row" for="noiseMaskToggle">
+        <span>Pink Noise Camouflage (soft static mask)</span>
+        <input type="checkbox" id="noiseMaskToggle" checked />
+      </label>
+
+      <div class="action-grid">
+        <button type="button" class="btn btn-orange" id="playSoundBtn">&#9654; PLAY SOUND</button>
+        <button type="button" class="btn btn-dark" id="loopbackBtn">&#8644; LOOPBACK TEST</button>
+      </div>
+      <button type="button" class="btn btn-sm hidden" id="stopTxBtn" style="width:100%; margin-top:8px;">&#9632; ABORT TRANSMISSION</button>
+    </section>
+
+    <!-- RECEIVE PANEL -->
+    <section class="field-group hidden" id="recvPanel">
+      <div class="field-label">
+        <span>Acoustic Microphone Decoder</span>
+        <span id="rxBytesLabel">0 BYTES</span>
+      </div>
+
+      <button type="button" class="btn btn-teal" id="listenMicBtn" style="width:100%;">
+        &#9679; LISTEN MIC
+      </button>
+
+      <div class="rx-output empty" id="rxOutputBox">Waiting for incoming encrypted audio signal...</div>
+
+      <div class="rx-footer-actions hidden" id="rxResultActions">
+        <button type="button" class="btn btn-sm" id="copyRxBtn" style="flex:1;">COPY TEXT</button>
+        <button type="button" class="btn btn-sm btn-orange hidden" id="downloadRxBtn" style="flex:1;">DOWNLOAD FILE</button>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      100% OFFLINE · ZERO EXTERNAL DEPENDENCIES · WEB CRYPTO + WEB AUDIO
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // CONSTANTS & ACOUSTIC MODEM CONFIG (Return-to-Clock 4-FSK)
+      // =========================================================================
+      const MAGIC_0 = 0xAC;
+      const MAGIC_1 = 0x05;
+      const PBKDF2_ITERS = 100000;
+      const SYMBOL_RATE = 16; // 16 symbols/sec = 32 bps
+      const HALF_SYM_SEC = 0.5 / SYMBOL_RATE;
+
+      // Audible mid-band frequencies (1800 Hz - 3400 Hz) for reliable speaker-to-mic transfer
+      const FREQ = {
+        SYNC: 1800,
+        DATA: [2100, 2400, 2700, 3000], // 00, 01, 10, 11
+        CLK: 3400
+      };
+
+      const gzipSupported = typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
+
+      // =========================================================================
+      // STATE & DOM REFS
+      // =========================================================================
+      const state = {
+        audioCtx: null,
+        selectedFile: null, // { name, bytes }
+        isTransmitting: false,
+        txAbort: false,
+        txOsc: null,
+        txNoise: null,
+        txGain: null,
+        isListening: false,
+        micStream: null,
+        rxProcessor: null,
+        rxDummyGain: null,
+        lastDecodedFile: null,
+        demod: {
+          phase: 'IDLE', // IDLE | LISTENING | PREAMBLE | DATA
+          preambleTransitions: 0,
+          lastTone: null,
+          votes: [0, 0, 0, 0],
+          syncHold: 0,
+          idleCount: 0,
+          dibits: [],
+          bytes: [],
+          expectedTotalLen: null
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        lcdStatus: $('lcdStatus'),
+        lcdMeta: $('lcdMeta'),
+        lcdReadout: $('lcdReadout'),
+        lcdMeter: $('lcdMeter'),
+        passphraseInput: $('passphraseInput'),
+        togglePassBtn: $('togglePassBtn'),
+        payloadEstBadge: $('payloadEstBadge'),
+        tabSendBtn: $('tabSendBtn'),
+        tabRecvBtn: $('tabRecvBtn'),
+        sendPanel: $('sendPanel'),
+        recvPanel: $('recvPanel'),
+        txSourceLabel: $('txSourceLabel'),
+        clearFileBtn: $('clearFileBtn'),
+        txTextInput: $('txTextInput'),
+        fileDropzone: $('fileDropzone'),
+        fileLabel: $('fileLabel'),
+        pickFileBtn: $('pickFileBtn'),
+        txFileInput: $('txFileInput'),
+        noiseMaskToggle: $('noiseMaskToggle'),
+        playSoundBtn: $('playSoundBtn'),
+        loopbackBtn: $('loopbackBtn'),
+        stopTxBtn: $('stopTxBtn'),
+        rxBytesLabel: $('rxBytesLabel'),
+        listenMicBtn: $('listenMicBtn'),
+        rxOutputBox: $('rxOutputBox'),
+        rxResultActions: $('rxResultActions'),
+        copyRxBtn: $('copyRxBtn'),
+        downloadRxBtn: $('downloadRxBtn')
+      };
+
+      // Build 16 LCD meter segments
+      const meterSegments = [];
+      for (let i = 0; i < 16; i++) {
+        const seg = document.createElement('div');
+        seg.className = 'lcd-seg';
+        els.lcdMeter.appendChild(seg);
+        meterSegments.push(seg);
+      }
+
+      function setLcd(statusText, readoutText, levelRatio = 0, tone = 'normal') {
+        els.lcdStatus.textContent = `STATUS: ${statusText}`;
+        els.lcdStatus.className = 'lcd-status' + (tone === 'warn' ? ' warn' : tone === 'err' ? ' err' : '');
+        els.lcdReadout.textContent = readoutText;
+
+        const litCount = Math.round(Math.max(0, Math.min(1, levelRatio)) * 16);
+        for (let i = 0; i < 16; i++) {
+          meterSegments[i].className = 'lcd-seg';
+          if (i < litCount) {
+            meterSegments[i].classList.add(i >= 13 ? 'peak' : 'on');
+          }
+        }
+      }
+
+      function formatBytes(n) {
+        return n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`;
+      }
+
+      // =========================================================================
+      // CRC-16, GZIP & WEB CRYPTO (PBKDF2 + AES-256-GCM)
+      // =========================================================================
+      function crc16(data) {
+        let crc = 0xFFFF;
+        for (let i = 0; i < data.length; i++) {
+          crc ^= (data[i] << 8);
+          for (let j = 0; j < 8; j++) {
+            crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xFFFF) : ((crc << 1) & 0xFFFF);
+          }
+        }
+        return crc;
+      }
+
+      async function compressBytes(bytes) {
+        if (!gzipSupported || bytes.length === 0) return { bytes, compressed: false };
+        try {
+          const cs = new CompressionStream('gzip');
+          const writer = cs.writable.getWriter();
+          writer.write(bytes);
+          writer.close();
+          const comp = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+          return comp.length < bytes.length ? { bytes: comp, compressed: true } : { bytes, compressed: false };
+        } catch {
+          return { bytes, compressed: false };
+        }
+      }
+
+      async function decompressBytes(bytes) {
+        if (!gzipSupported) throw new Error('GZIP NOT SUPPORTED IN THIS BROWSER');
+        const ds = new DecompressionStream('gzip');
+        const writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      }
+
+      async function deriveKey(passphrase, salt, usages) {
+        const keyMat = await crypto.subtle.importKey(
+          'raw',
+          new TextEncoder().encode(passphrase),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: PBKDF2_ITERS, hash: 'SHA-256' },
+          keyMat,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          usages
+        );
+      }
+
+      async function buildEncryptedFrame(rawBytes, isFile, fileName, passphrase) {
+        const { bytes: payload, compressed } = await compressBytes(rawBytes);
+        const salt = crypto.getRandomValues(new Uint8Array(12));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(passphrase, salt, ['encrypt']);
+        const cipherBytes = new Uint8Array(
+          await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, payload)
+        );
+
+        const nameBytes = isFile ? new TextEncoder().encode(fileName.slice(0, 200)) : new Uint8Array(0);
+        const flags = (isFile ? 1 : 0) | (compressed ? 2 : 0);
+        const totalLen = 2 + 1 + 1 + nameBytes.length + 2 + 12 + 12 + cipherBytes.length + 2;
+
+        const frame = new Uint8Array(totalLen);
+        let p = 0;
+        frame[p++] = MAGIC_0;
+        frame[p++] = MAGIC_1;
+        frame[p++] = flags;
+        frame[p++] = nameBytes.length;
+        frame.set(nameBytes, p);
+        p += nameBytes.length;
+
+        frame[p++] = (cipherBytes.length >> 8) & 0xFF;
+        frame[p++] = cipherBytes.length & 0xFF;
+        frame.set(salt, p); p += 12;
+        frame.set(iv, p); p += 12;
+        frame.set(cipherBytes, p); p += cipherBytes.length;
+
+        const sum = crc16(frame.subarray(0, p));
+        frame[p++] = (sum >> 8) & 0xFF;
+        frame[p++] = sum & 0xFF;
+        return frame;
+      }
+
+      async function decryptFrame(frame, passphrase) {
+        if (frame.length < 32 || frame[0] !== MAGIC_0 || frame[1] !== MAGIC_1) {
+          throw new Error('INVALID PACKET HEADER');
+        }
+        const flags = frame[2];
+        const isFile = Boolean(flags & 1);
+        const isCompressed = Boolean(flags & 2);
+        const nameLen = frame[3];
+        const fileName = isFile ? new TextDecoder().decode(frame.slice(4, 4 + nameLen)) : 'message.txt';
+
+        let p = 4 + nameLen;
+        if (frame.length < p + 2 + 24 + 16 + 2) throw new Error('INCOMPLETE PACKET');
+        const cipherLen = (frame[p] << 8) | frame[p + 1];
+        p += 2;
+
+        const expectedLen = p + 24 + cipherLen + 2;
+        if (frame.length < expectedLen) throw new Error(`TRUNCATED (${frame.length}/${expectedLen}B)`);
+
+        const rxCrc = (frame[expectedLen - 2] << 8) | frame[expectedLen - 1];
+        const calcCrc = crc16(frame.subarray(0, expectedLen - 2));
+        if (rxCrc !== calcCrc) throw new Error('CRC-16 CHECKSUM MISMATCH');
+
+        const salt = frame.slice(p, p + 12); p += 12;
+        const iv = frame.slice(p, p + 12); p += 12;
+        const cipherBytes = frame.slice(p, p + cipherLen);
+
+        let plainBytes;
+        try {
+          const key = await deriveKey(passphrase, salt, ['decrypt']);
+          plainBytes = new Uint8Array(
+            await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipherBytes)
+          );
+        } catch {
+          throw new Error('WRONG PASSPHRASE OR CORRUPT DATA');
+        }
+
+        if (isCompressed) {
+          plainBytes = await decompressBytes(plainBytes);
+        }
+        return { isFile, fileName, bytes: plainBytes };
+      }
+
+      // =========================================================================
+      // WEB AUDIO ENGINE: TRANSMITTER (4-FSK + PINK NOISE CAMOUFLAGE)
+      // =========================================================================
+      function ensureAudioCtx() {
+        if (!state.audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new Ctx();
+        }
+        if (state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume();
+        }
+        return state.audioCtx;
+      }
+
+      function createPinkNoiseBuffer(ctx) {
+        const len = ctx.sampleRate * 3;
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const out = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.04;
+          b6 = w * 0.115926;
+        }
+        return buf;
+      }
+
+      async function startTransmission(loopback = false) {
+        if (state.isTransmitting) return;
+        const passphrase = els.passphraseInput.value;
+        if (!passphrase || passphrase.length < 3) {
+          setLcd('KEY ERROR', 'ENTER PASSPHRASE (MIN 3 CHARS)', 0, 'err');
+          return;
+        }
+
+        const isFile = Boolean(state.selectedFile);
+        const rawBytes = isFile
+          ? state.selectedFile.bytes
+          : new TextEncoder().encode(els.txTextInput.value || '');
+
+        if (rawBytes.length === 0) {
+          setLcd('EMPTY INPUT', 'TYPE TEXT OR ATTACH A FILE', 0, 'err');
+          return;
+        }
+
+        const ctx = ensureAudioCtx();
+        state.isTransmitting = true;
+        state.txAbort = false;
+        els.playSoundBtn.disabled = true;
+        els.loopbackBtn.disabled = true;
+        els.stopTxBtn.classList.remove('hidden');
+
+        setLcd('ENCRYPTING', 'DERIVING AES-256-GCM KEY...', 0.15, 'warn');
+
+        let frame;
+        try {
+          frame = await buildEncryptedFrame(
+            rawBytes,
+            isFile,
+            isFile ? state.selectedFile.name : '',
+            passphrase
+          );
+        } catch (err) {
+          setLcd('CRYPTO ERROR', err.message.toUpperCase(), 0, 'err');
+          cleanupTx();
+          return;
+        }
+
+        // Build Return-to-Clock 4-FSK tone schedule
+        const schedule = [];
+        for (let i = 0; i < 4; i++) {
+          schedule.push({ freq: FREQ.SYNC, dur: HALF_SYM_SEC });
+          schedule.push({ freq: FREQ.CLK, dur: HALF_SYM_SEC });
+        }
+        schedule.push({ freq: FREQ.SYNC, dur: HALF_SYM_SEC * 3 });
+        schedule.push({ freq: FREQ.CLK, dur: HALF_SYM_SEC });
+
+        for (let b = 0; b < frame.length; b++) {
+          const byte = frame[b];
+          const dibits = [(byte >> 6) & 3, (byte >> 4) & 3, (byte >> 2) & 3, byte & 3];
+          for (let d = 0; d < 4; d++) {
+            schedule.push({ freq: FREQ.DATA[dibits[d]], dur: HALF_SYM_SEC });
+            schedule.push({ freq: FREQ.CLK, dur: HALF_SYM_SEC });
+          }
+        }
+        schedule.push({ freq: FREQ.SYNC, dur: HALF_SYM_SEC * 4 });
+
+        if (loopback) {
+          switchMode('recv');
+          await startReceiver(true);
+        }
+
+        const osc = ctx.createOscillator();
+        const toneGain = ctx.createGain();
+        const masterGain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(FREQ.SYNC, ctx.currentTime);
+        toneGain.gain.setValueAtTime(0.001, ctx.currentTime);
+        masterGain.gain.setValueAtTime(0.8, ctx.currentTime);
+
+        osc.connect(toneGain);
+        toneGain.connect(masterGain);
+
+        let noiseNode = null;
+        if (els.noiseMaskToggle.checked) {
+          noiseNode = ctx.createBufferSource();
+          noiseNode.buffer = createPinkNoiseBuffer(ctx);
+          noiseNode.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 2500;
+          filter.Q.value = 0.7;
+
+          const nGain = ctx.createGain();
+          nGain.gain.value = 0.16;
+
+          noiseNode.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(masterGain);
+          noiseNode.start();
+        }
+
+        if (loopback && state.rxProcessor) {
+          masterGain.connect(state.rxProcessor);
+          const mon = ctx.createGain();
+          mon.gain.value = 0.15;
+          masterGain.connect(mon);
+          mon.connect(ctx.destination);
+        } else {
+          masterGain.connect(ctx.destination);
+        }
+
+        state.txOsc = osc;
+        state.txNoise = noiseNode;
+        state.txGain = masterGain;
+
+        let t = ctx.currentTime + 0.05;
+        const startT = t;
+        const ramp = 0.004;
+
+        for (let i = 0; i < schedule.length; i++) {
+          const step = schedule[i];
+          osc.frequency.setValueAtTime(step.freq, t);
+          toneGain.gain.setValueAtTime(0.001, t);
+          toneGain.gain.linearRampToValueAtTime(0.88, t + ramp);
+          toneGain.gain.setValueAtTime(0.88, t + step.dur - ramp);
+          toneGain.gain.linearRampToValueAtTime(0.001, t + step.dur);
+          t += step.dur;
+        }
+
+        const totalDur = t - startT;
+        osc.start(startT);
+        osc.stop(t + 0.04);
+
+        await new Promise((resolve) => {
+          const timer = setInterval(() => {
+            if (state.txAbort) {
+              clearInterval(timer);
+              resolve();
+              return;
+            }
+            const elapsed = ctx.currentTime - startT;
+            const ratio = Math.min(1, Math.max(0, elapsed / totalDur));
+            if (!loopback) {
+              setLcd(
+                'TRANSMITTING',
+                `SENDING ENCRYPTED AUDIO (${Math.round(ratio * 100)}%)`,
+                ratio,
+                'warn'
+              );
+            }
+            if (elapsed >= totalDur + 0.08) {
+              clearInterval(timer);
+              resolve();
+            }
+          }, 60);
+        });
+
+        const aborted = state.txAbort;
+        cleanupTx();
+
+        if (!loopback) {
+          if (aborted) {
+            setLcd('ABORTED', 'TRANSMISSION STOPPED BY USER', 0, 'err');
+          } else {
+            setLcd('SENT OK', `BROADCAST COMPLETE (${frame.length} BYTES)`, 1, 'normal');
+          }
+        }
+      }
+
+      function cleanupTx() {
+        try { if (state.txOsc) state.txOsc.stop(); } catch {}
+        try { if (state.txNoise) state.txNoise.stop(); } catch {}
+        try { if (state.txGain) state.txGain.disconnect(); } catch {}
+        state.txOsc = null;
+        state.txNoise = null;
+        state.txGain = null;
+        state.isTransmitting = false;
+        els.playSoundBtn.disabled = false;
+        els.loopbackBtn.disabled = false;
+        els.stopTxBtn.classList.add('hidden');
+      }
+
+      // =========================================================================
+      // WEB AUDIO ENGINE: RECEIVER (GOERTZEL FREQUENCY DETECTOR)
+      // =========================================================================
+      function goertzelPower(samples, targetFreq, sampleRate) {
+        const N = samples.length;
+        const k = 0.5 + (N * targetFreq) / sampleRate;
+        const omega = (2.0 * Math.PI * k) / N;
+        const coeff = 2.0 * Math.cos(omega);
+        let q0 = 0, q1 = 0, q2 = 0;
+
+        for (let i = 0; i < N; i++) {
+          q0 = coeff * q1 - q2 + samples[i];
+          q2 = q1;
+          q1 = q0;
+        }
+        return (q1 * q1 + q2 * q2 - q1 * q2 * coeff) / (N * N);
+      }
+
+      function resetDemod() {
+        state.demod = {
+          phase: state.isListening ? 'LISTENING' : 'IDLE',
+          preambleTransitions: 0,
+          lastTone: null,
+          votes: [0, 0, 0, 0],
+          syncHold: 0,
+          idleCount: 0,
+          dibits: [],
+          bytes: [],
+          expectedTotalLen: null
+        };
+        els.rxBytesLabel.textContent = '0 BYTES';
+      }
+
+      function processAudioWindow(samples, sampleRate) {
+        let sumSq = 0;
+        for (let i = 0; i < samples.length; i++) sumSq += samples[i] * samples[i];
+        const rms = Math.sqrt(sumSq / samples.length);
+
+        const tones = [
+          { key: 'SYNC', power: goertzelPower(samples, FREQ.SYNC, sampleRate) },
+          { key: 'CLK', power: goertzelPower(samples, FREQ.CLK, sampleRate) },
+          { key: 'D0', power: goertzelPower(samples, FREQ.DATA[0], sampleRate) },
+          { key: 'D1', power: goertzelPower(samples, FREQ.DATA[1], sampleRate) },
+          { key: 'D2', power: goertzelPower(samples, FREQ.DATA[2], sampleRate) },
+          { key: 'D3', power: goertzelPower(samples, FREQ.DATA[3], sampleRate) }
+        ];
+
+        tones.sort((a, b) => b.power - a.power);
+        const best = tones[0];
+        const second = tones[1];
+        const ratio = second.power > 1e-12 ? best.power / second.power : 100;
+        const detected = (rms > 0.0015 && best.power > 1e-7 && ratio > 1.85) ? best.key : 'NONE';
+
+        const d = state.demod;
+        const levelMeter = Math.min(1, rms * 14);
+
+        if (detected === 'NONE') {
+          d.idleCount++;
+          if (d.phase === 'LISTENING') {
+            setLcd('LISTENING', 'AWAITING ACOUSTIC PREAMBLE...', levelMeter * 0.4, 'normal');
+          } else if (d.phase === 'DATA' && d.idleCount > 45 && d.bytes.length >= 32) {
+            finalizeRxPacket();
+          } else if (d.phase === 'PREAMBLE' && d.idleCount > 35) {
+            d.phase = 'LISTENING';
+            d.preambleTransitions = 0;
+          }
+          return;
+        }
+
+        d.idleCount = 0;
+
+        if (d.phase === 'LISTENING' || d.phase === 'PREAMBLE') {
+          if (detected === 'SYNC' || detected === 'CLK') {
+            if (d.lastTone && d.lastTone !== detected) {
+              d.preambleTransitions++;
+              d.phase = 'PREAMBLE';
+              setLcd('SYNCING', `PREAMBLE LOCK (${d.preambleTransitions}/4)`, 0.5, 'warn');
+            }
+            d.lastTone = detected;
+
+            if (d.preambleTransitions >= 4 && detected === 'CLK') {
+              d.phase = 'DATA';
+              d.dibits = [];
+              d.bytes = [];
+              d.expectedTotalLen = null;
+              d.votes = [0, 0, 0, 0];
+              d.syncHold = 0;
+              setLcd('RECEIVING', 'CARRIER LOCKED — DECODING...', 0.75, 'warn');
+            }
+          } else if (d.preambleTransitions < 4) {
+            d.preambleTransitions = 0;
+            d.phase = 'LISTENING';
+            d.lastTone = null;
+          }
+          return;
+        }
+
+        if (d.phase === 'DATA') {
+          if (detected.startsWith('D')) {
+            d.votes[parseInt(detected[1], 10)]++;
+            d.syncHold = 0;
+          } else if (detected === 'CLK') {
+            const totalVotes = d.votes.reduce((a, b) => a + b, 0);
+            if (totalVotes > 0) {
+              let win = 0;
+              for (let i = 1; i < 4; i++) {
+                if (d.votes[i] > d.votes[win]) win = i;
+              }
+              d.votes = [0, 0, 0, 0];
+              pushRxDibit(win, levelMeter);
+            }
+          } else if (detected === 'SYNC') {
+            d.syncHold++;
+            if (d.syncHold >= 3 && d.bytes.length >= 32) {
+              finalizeRxPacket();
+            }
+          }
+        }
+      }
+
+      function pushRxDibit(dibit, levelMeter) {
+        const d = state.demod;
+        d.dibits.push(dibit);
+        if (d.dibits.length < 4) return;
+
+        const byte = (d.dibits[0] << 6) | (d.dibits[1] << 4) | (d.dibits[2] << 2) | d.dibits[3];
+        d.dibits = [];
+        d.bytes.push(byte);
+        els.rxBytesLabel.textContent = `${d.bytes.length} BYTES`;
+
+        if (d.bytes.length >= 6 && d.bytes[0] === MAGIC_0 && d.bytes[1] === MAGIC_1) {
+          const nameLen = d.bytes[3];
+          const lenPos = 4 + nameLen;
+          if (d.bytes.length >= lenPos + 2) {
+            const cipherLen = (d.bytes[lenPos] << 8) | d.bytes[lenPos + 1];
+            d.expectedTotalLen = lenPos + 2 + 24 + cipherLen + 2;
+          }
+        }
+
+        const progress = d.expectedTotalLen
+          ? Math.min(1, d.bytes.length / d.expectedTotalLen)
+          : Math.max(0.25, levelMeter);
+        const targetTxt = d.expectedTotalLen ? ` / ${d.expectedTotalLen} B` : '';
+        setLcd('RECEIVING', `DECODING STREAM: ${d.bytes.length}${targetTxt}`, progress, 'warn');
+
+        if (d.expectedTotalLen && d.bytes.length >= d.expectedTotalLen) {
+          finalizeRxPacket();
+        }
+      }
+
+      async function finalizeRxPacket() {
+        const rawFrame = new Uint8Array(state.demod.bytes);
+        resetDemod();
+
+        setLcd('DECRYPTING', 'VERIFYING CRC-16 & AES-GCM...', 0.9, 'warn');
+        try {
+          const result = await decryptFrame(rawFrame, els.passphraseInput.value);
+          setLcd('VERIFIED', `DECRYPTED ${formatBytes(result.bytes.length)} SUCCESSFULLY`, 1, 'normal');
+
+          els.rxOutputBox.classList.remove('empty');
+          els.rxResultActions.classList.remove('hidden');
+
+          if (result.isFile) {
+            state.lastDecodedFile = result;
+            els.downloadRxBtn.classList.remove('hidden');
+            els.downloadRxBtn.textContent = `DOWNLOAD (${result.fileName})`;
+            const preview = new TextDecoder('utf-8', { fatal: false }).decode(result.bytes.slice(0, 512));
+            els.rxOutputBox.textContent = `[FILE RECEIVED: ${result.fileName} · ${formatBytes(result.bytes.length)}]\n\n${preview}`;
+          } else {
+            state.lastDecodedFile = null;
+            els.downloadRxBtn.classList.add('hidden');
+            els.rxOutputBox.textContent = new TextDecoder().decode(result.bytes);
+          }
+        } catch (err) {
+          setLcd('RX ERROR', err.message, 0, 'err');
+        }
+      }
+
+      async function startReceiver(isLoopback = false) {
+        if (state.isListening) return;
+        const ctx = ensureAudioCtx();
+
+        try {
+          let micSource = null;
+          if (!isLoopback) {
+            state.micStream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false
+              }
+            });
+            micSource = ctx.createMediaStreamSource(state.micStream);
+          }
+
+          const processor = ctx.createScriptProcessor(4096, 1, 1);
+          const dummyGain = ctx.createGain();
+          dummyGain.gain.value = 0;
+
+          const winSize = Math.max(128, Math.floor((ctx.sampleRate * HALF_SYM_SEC) / 4));
+          let residual = new Float32Array(0);
+
+          processor.onaudioprocess = (e) => {
+            if (!state.isListening) return;
+            const input = e.inputBuffer.getChannelData(0);
+            const buf = new Float32Array(residual.length + input.length);
+            buf.set(residual);
+            buf.set(input, residual.length);
+
+            let off = 0;
+            while (off + winSize <= buf.length) {
+              processAudioWindow(buf.subarray(off, off + winSize), ctx.sampleRate);
+              off += winSize;
+            }
+            residual = buf.slice(off);
+          };
+
+          if (micSource) micSource.connect(processor);
+          processor.connect(dummyGain);
+          dummyGain.connect(ctx.destination);
+
+          state.rxProcessor = processor;
+          state.rxDummyGain = dummyGain;
+          state.isListening = true;
+          resetDemod();
+
+          els.listenMicBtn.textContent = '■ STOP LISTENING';
+          els.listenMicBtn.classList.remove('btn-teal');
+          els.listenMicBtn.classList.add('btn-orange');
+          setLcd('LISTENING', 'AWAITING ACOUSTIC PREAMBLE...', 0.1, 'normal');
+        } catch (err) {
+          setLcd('MIC ERROR', 'MICROPHONE ACCESS DENIED', 0, 'err');
+        }
+      }
+
+      function stopReceiver() {
+        state.isListening = false;
+        if (state.micStream) {
+          state.micStream.getTracks().forEach(t => t.stop());
+          state.micStream = null;
+        }
+        if (state.rxProcessor) {
+          try { state.rxProcessor.disconnect(); } catch {}
+          state.rxProcessor = null;
+        }
+        if (state.rxDummyGain) {
+          try { state.rxDummyGain.disconnect(); } catch {}
+          state.rxDummyGain = null;
+        }
+        resetDemod();
+        els.listenMicBtn.textContent = '● LISTEN MIC';
+        els.listenMicBtn.classList.remove('btn-orange');
+        els.listenMicBtn.classList.add('btn-teal');
+        setLcd('STANDBY', 'MICROPHONE OFF', 0, 'normal');
+      }
+
+      // =========================================================================
+      // UI EVENTS & PAYLOAD ESTIMATOR
+      // =========================================================================
+      function switchMode(mode) {
+        if (mode === 'send') {
+          els.tabSendBtn.classList.add('active');
+          els.tabRecvBtn.classList.remove('active');
+          els.sendPanel.classList.remove('hidden');
+          els.recvPanel.classList.add('hidden');
+        } else {
+          els.tabRecvBtn.classList.add('active');
+          els.tabSendBtn.classList.remove('active');
+          els.recvPanel.classList.remove('hidden');
+          els.sendPanel.classList.add('hidden');
+        }
+      }
+
+      async function updateTimeEstimate() {
+        const raw = state.selectedFile
+          ? state.selectedFile.bytes
+          : new TextEncoder().encode(els.txTextInput.value || '');
+        const { bytes: comp } = await compressBytes(raw);
+        const nameLen = state.selectedFile ? new TextEncoder().encode(state.selectedFile.name.slice(0, 200)).length : 0;
+        const totalBytes = 48 + nameLen + comp.length;
+        const sec = ((totalBytes * 4) + 6) / SYMBOL_RATE;
+        els.payloadEstBadge.textContent = `EST: ${sec.toFixed(1)}s`;
+      }
+
+      function attachFile(file) {
+        if (!file) return;
+        if (file.size > 4096) {
+          setLcd('FILE WARNING', `LARGE FILE (${formatBytes(file.size)}) — MAY TAKE LONG`, 0, 'warn');
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.selectedFile = { name: file.name, bytes: new Uint8Array(reader.result) };
+          els.txTextInput.classList.add('hidden');
+          els.clearFileBtn.classList.remove('hidden');
+          els.txSourceLabel.textContent = 'Attached File Ready';
+          els.fileLabel.textContent = `${file.name} (${formatBytes(file.size)})`;
+          updateTimeEstimate();
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      els.togglePassBtn.addEventListener('click', () => {
+        const hidden = els.passphraseInput.type === 'password';
+        els.passphraseInput.type = hidden ? 'text' : 'password';
+        els.togglePassBtn.textContent = hidden ? 'HIDE' : 'SHOW';
+      });
+
+      els.tabSendBtn.addEventListener('click', () => switchMode('send'));
+      els.tabRecvBtn.addEventListener('click', () => switchMode('recv'));
+
+      els.txTextInput.addEventListener('input', updateTimeEstimate);
+      els.pickFileBtn.addEventListener('click', () => els.txFileInput.click());
+      els.txFileInput.addEventListener('change', (e) => attachFile(e.target.files[0]));
+
+      els.fileDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        els.fileDropzone.classList.add('dragover');
+      });
+      els.fileDropzone.addEventListener('dragleave', () => els.fileDropzone.classList.remove('dragover'));
+      els.fileDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        els.fileDropzone.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) attachFile(e.dataTransfer.files[0]);
+      });
+
+      els.clearFileBtn.addEventListener('click', () => {
+        state.selectedFile = null;
+        els.txFileInput.value = '';
+        els.txTextInput.classList.remove('hidden');
+        els.clearFileBtn.classList.add('hidden');
+        els.txSourceLabel.textContent = 'Message Text or Small File (≤ 4 KB)';
+        els.fileLabel.textContent = 'Drop a small file here or attach →';
+        updateTimeEstimate();
+      });
+
+      els.playSoundBtn.addEventListener('click', () => startTransmission(false));
+      els.loopbackBtn.addEventListener('click', () => startTransmission(true));
+      els.stopTxBtn.addEventListener('click', () => {
+        state.txAbort = true;
+        cleanupTx();
+      });
+
+      els.listenMicBtn.addEventListener('click', () => {
+        if (state.isListening) stopReceiver();
+        else startReceiver(false);
+      });
+
+      els.copyRxBtn.addEventListener('click', () => {
+        const tmp = document.createElement('textarea');
+        tmp.value = els.rxOutputBox.textContent;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        setLcd('COPIED', 'DECRYPTED TEXT COPIED TO CLIPBOARD', 1, 'normal');
+      });
+
+      els.downloadRxBtn.addEventListener('click', () => {
+        if (!state.lastDecodedFile) return;
+        const url = URL.createObjectURL(new Blob([state.lastDecodedFile.bytes]));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = state.lastDecodedFile.fileName || 'decrypted.bin';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      updateTimeEstimate();
+    })();
+  </script>
+</body>
+</html>

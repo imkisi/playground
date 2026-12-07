@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TapticMobile // Web Vibration Haptic Trackpad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            taptic: {
+              bg: '#08090d',
+              surface: '#101218',
+              panel: '#151821',
+              border: '#232838',
+              accent: '#38bdf8',
+              amber: '#f59e0b',
+              emerald: '#10b981',
+              rose: '#f43f5e'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #08090d;
+      color: #e2e8f0;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Subtle Dot Matrix Background */
+    .bg-dot-matrix {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Precision Touch Sliders for Mobile Thumbs */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      height: 28px;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1c202e;
+      border: 1px solid #2b3145;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #08090d;
+      margin-top: -8px;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.18);
+      background: #7dd3fc;
+    }
+
+    /* Force Touch Glass Trackpad */
+    .trackpad-surface {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.07) 0%, rgba(16, 18, 24, 0.96) 75%),
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 14px 14px;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.1),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.75),
+        0 14px 34px -10px rgba(0, 0, 0, 0.85);
+      touch-action: none;
+      transition: transform 0.06s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .trackpad-surface.stage-1 {
+      transform: scale(0.992);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow:
+        inset 0 2px 10px rgba(0, 0, 0, 0.85),
+        0 0 22px rgba(56, 189, 248, 0.22);
+    }
+    .trackpad-surface.stage-2 {
+      transform: scale(0.984);
+      border-color: rgba(245, 158, 11, 0.75);
+      box-shadow:
+        inset 0 3px 14px rgba(0, 0, 0, 0.92),
+        0 0 28px rgba(245, 158, 11, 0.28);
+    }
+
+    /* Hardware Motor Pulse Indicator */
+    @keyframes motorBuzz {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+    .motor-buzzing {
+      animation: motorBuzz 0.08s linear infinite;
+    }
+
+    /* Hide scrollbar for horizontal preset pill strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-dot-matrix antialiased">
+
+  <!-- Compatibility & Environment Banner -->
+  <div id="compat-banner" class="w-full border-b px-3.5 py-2.5 text-xs transition-colors bg-slate-900/90 border-slate-800">
+    <div class="max-w-2xl mx-auto flex items-start sm:items-center justify-between gap-2.5">
+      <div class="flex items-start sm:items-center gap-2">
+        <span id="compat-dot" class="mt-1 sm:mt-0 inline-flex h-2 w-2 rounded-full bg-amber-400 shrink-0"></span>
+        <p id="compat-text" class="text-slate-300 leading-snug">
+          Checking Web Vibration API support...
+        </p>
+      </div>
+      <span id="compat-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 shrink-0">
+        DETECTING
+      </span>
+    </div>
+  </div>
+
+  <!-- Main Mobile-First Container -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-3.5 sm:px-5 py-4 flex flex-col gap-4">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div id="motor-icon-box" class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-400 font-mono font-bold text-xs shadow-inner">
+          LRA
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white leading-tight">
+            TapticMobile <span class="text-slate-500 font-mono text-xs font-normal">// Web Vibration</span>
+          </h1>
+          <p class="text-[11px] text-slate-400">
+            Millisecond PWM haptic actuator simulator
+          </p>
+        </div>
+      </div>
+
+      <!-- Live API Array Pill -->
+      <div class="text-right">
+        <span class="font-mono text-[10px] uppercase tracking-wider text-slate-500 block">Last Payload</span>
+        <code id="last-payload-code" class="font-mono text-xs text-sky-400 font-semibold">[0] ms</code>
+      </div>
+    </header>
+
+    <!-- Horizontal Scrollable Preset Selector -->
+    <section aria-label="Haptic Profiles" class="flex flex-col gap-1.5">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-[10px] uppercase tracking-wider text-slate-500">Haptic Motor Profiles</span>
+        <span id="active-preset-desc" class="font-mono text-[10px] text-slate-400">Sharp LRA-style tap</span>
+      </div>
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-preset="crisp" class="preset-btn shrink-0 font-mono text-xs px-3 py-2 rounded-xl border transition-all bg-sky-500/20 border-sky-400/60 text-sky-300 font-medium">
+          1. Crisp Taptic Tick
+        </button>
+        <button data-preset="forcetouch" class="preset-btn shrink-0 font-mono text-xs px-3 py-2 rounded-xl border transition-all bg-taptic-panel border-taptic-border text-slate-300">
+          2. Force Touch 2-Stage
+        </button>
+        <button data-preset="scrollwheel" class="preset-btn shrink-0 font-mono text-xs px-3 py-2 rounded-xl border transition-all bg-taptic-panel border-taptic-border text-slate-300">
+          3. Scroll Detent Wheel
+        </button>
+        <button data-preset="doublesnap" class="preset-btn shrink-0 font-mono text-xs px-3 py-2 rounded-xl border transition-all bg-taptic-panel border-taptic-border text-slate-300">
+          4. Double Mechanical
+        </button>
+        <button data-preset="rubberdome" class="preset-btn shrink-0 font-mono text-xs px-3 py-2 rounded-xl border transition-all bg-taptic-panel border-taptic-border text-slate-300">
+          5. Soft Rubber Dome
+        </button>
+      </div>
+    </section>
+
+    <!-- Interactive Multi-Stage Trackpad Surface -->
+    <section class="bg-taptic-surface border border-taptic-border rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+      <!-- Top Telemetry & Stage Indicator -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="stage-badge" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+            IDLE
+          </span>
+          <span class="font-mono text-[11px] text-slate-400">
+            HOLD: <strong id="telemetry-hold" class="text-slate-200">0</strong>ms
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 font-mono text-[11px] text-slate-400">
+          <span>X:<strong id="telemetry-x" class="text-slate-200">000</strong></span>
+          <span>Y:<strong id="telemetry-y" class="text-slate-200">000</strong></span>
+          <span>F:<strong id="telemetry-force" class="text-sky-400">0.00</strong></span>
+        </div>
+      </div>
+
+      <!-- Glass Trackpad Area with 60fps Canvas Ripple Layer -->
+      <div id="trackpad" class="trackpad-surface relative w-full h-64 sm:h-72 rounded-xl border border-slate-700/80 overflow-hidden cursor-pointer flex items-center justify-center">
+        <canvas id="ripple-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+        <!-- Center Guide Watermark -->
+        <div class="relative z-10 text-center px-5 pointer-events-none">
+          <div class="w-11 h-11 mx-auto mb-2.5 rounded-2xl border border-slate-700/80 bg-slate-900/70 flex items-center justify-center text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+            </svg>
+          </div>
+          <p class="font-mono text-xs text-slate-200 tracking-wide font-medium">
+            TAP &bull; HOLD (350ms) &bull; DRAG DETENTS
+          </p>
+          <p class="font-mono text-[10px] text-slate-500 mt-1">
+            Touch scrolling locked inside pad surface
+          </p>
+        </div>
+
+        <!-- Bottom Force Click Hold Progress Indicator -->
+        <div class="absolute bottom-0 left-0 right-0 h-1.5 bg-slate-900/90 z-10">
+          <div id="hold-progress-bar" class="h-full w-0 bg-gradient-to-r from-sky-400 via-amber-400 to-rose-400"></div>
+        </div>
+      </div>
+
+      <!-- Mode Toggles Row -->
+      <div class="grid grid-cols-2 gap-2 pt-0.5">
+        <label class="flex items-center justify-between bg-taptic-panel border border-taptic-border rounded-xl px-3 py-2 cursor-pointer">
+          <span class="font-mono text-[11px] text-slate-300">Force Hold (350ms)</span>
+          <input type="checkbox" id="toggle-force" checked class="sr-only peer">
+          <div class="w-8 h-4 bg-slate-800 border border-slate-600 rounded-full peer peer-checked:bg-amber-500/30 peer-checked:border-amber-400 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-slate-400 peer-checked:after:bg-amber-400 after:w-2.5 after:h-2.5 after:rounded-full after:transition-all peer-checked:after:translate-x-4"></div>
+        </label>
+
+        <label class="flex items-center justify-between bg-taptic-panel border border-taptic-border rounded-xl px-3 py-2 cursor-pointer">
+          <span class="font-mono text-[11px] text-slate-300">Drag Detents</span>
+          <input type="checkbox" id="toggle-detents" checked class="sr-only peer">
+          <div class="w-8 h-4 bg-slate-800 border border-slate-600 rounded-full peer peer-checked:bg-sky-500/30 peer-checked:border-sky-400 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-slate-400 peer-checked:after:bg-sky-400 after:w-2.5 after:h-2.5 after:rounded-full after:transition-all peer-checked:after:translate-x-4"></div>
+        </label>
+      </div>
+    </section>
+
+    <!-- Live Pattern Sequencer & PWM Timeline Visualizer -->
+    <section class="bg-taptic-surface border border-taptic-border rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <h2 class="font-mono text-xs uppercase tracking-wider text-slate-300 font-semibold">
+            Pattern Sequencer &amp; PWM Timeline
+          </h2>
+        </div>
+        <span id="sequence-total-ms" class="font-mono text-[11px] text-slate-400">Total: 0 ms</span>
+      </div>
+
+      <!-- Visual Timeline Bar showing Vibrate (active) vs Pause (gap) blocks -->
+      <div class="w-full h-9 bg-[#07080b] rounded-xl border border-slate-800 p-1.5 flex items-center gap-1 overflow-hidden" id="timeline-container">
+        <div class="w-full h-full flex items-center justify-center font-mono text-[10px] text-slate-500">
+          Tap trackpad or test a sequence below
+        </div>
+      </div>
+
+      <!-- Quick Multi-Pulse Pattern Tester Buttons -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button data-seq="10,20,10" class="seq-btn font-mono text-[11px] py-2 px-2.5 rounded-xl bg-taptic-panel hover:bg-slate-800 active:scale-[0.97] border border-taptic-border text-sky-300 transition">
+          [10, 20, 10]
+        </button>
+        <button data-seq="18,25,10" class="seq-btn font-mono text-[11px] py-2 px-2.5 rounded-xl bg-taptic-panel hover:bg-slate-800 active:scale-[0.97] border border-taptic-border text-amber-300 transition">
+          [18, 25, 10]
+        </button>
+        <button data-seq="8,15,8,15,25" class="seq-btn font-mono text-[11px] py-2 px-2.5 rounded-xl bg-taptic-panel hover:bg-slate-800 active:scale-[0.97] border border-taptic-border text-emerald-300 transition">
+          [8,15,8,15,25]
+        </button>
+        <button data-seq="6,14,6,14,6,14,6" class="seq-btn font-mono text-[11px] py-2 px-2.5 rounded-xl bg-taptic-panel hover:bg-slate-800 active:scale-[0.97] border border-taptic-border text-purple-300 transition">
+          4x Micro-Ramp
+        </button>
+      </div>
+    </section>
+
+    <!-- Custom Pulse Width & Detent Tuner -->
+    <section class="bg-taptic-surface border border-taptic-border rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between border-b border-taptic-border pb-2.5">
+        <h2 class="font-mono text-xs uppercase tracking-wider text-slate-300 font-semibold">
+          Custom Pulse &amp; Detent Tuner
+        </h2>
+        <span class="font-mono text-[10px] text-sky-400">DIRECT PWM</span>
+      </div>
+
+      <!-- Slider 1: Click Pulse Duration -->
+      <div class="flex flex-col gap-1">
+        <div class="flex justify-between font-mono text-xs">
+          <label for="slider-click" class="text-slate-300">Click Pulse Duration</label>
+          <span id="val-click" class="text-sky-400 font-semibold">10 ms</span>
+        </div>
+        <input id="slider-click" type="range" min="5" max="60" step="1" value="10" class="w-full" />
+        <div class="flex justify-between font-mono text-[10px] text-slate-500">
+          <span>5ms (Sharp Tick)</span>
+          <span>15ms (Taptic)</span>
+          <span>60ms (Heavy Buzz)</span>
+        </div>
+      </div>
+
+      <!-- Slider 2: Release Tick Duration -->
+      <div class="flex flex-col gap-1">
+        <div class="flex justify-between font-mono text-xs">
+          <label for="slider-release" class="text-slate-300">Release Tick Duration (Up)</label>
+          <span id="val-release" class="text-emerald-400 font-semibold">5 ms</span>
+        </div>
+        <input id="slider-release" type="range" min="0" max="30" step="1" value="5" class="w-full" />
+        <div class="flex justify-between font-mono text-[10px] text-slate-500">
+          <span>0ms (Off)</span>
+          <span>6ms (Subtle Lift)</span>
+          <span>30ms</span>
+        </div>
+      </div>
+
+      <!-- Slider 3: Drag Detent Interval -->
+      <div class="flex flex-col gap-1">
+        <div class="flex justify-between font-mono text-xs">
+          <label for="slider-detent" class="text-slate-300">Drag Detent Interval</label>
+          <span id="val-detent" class="text-amber-400 font-semibold">30 px</span>
+        </div>
+        <input id="slider-detent" type="range" min="15" max="80" step="1" value="30" class="w-full" />
+        <div class="flex justify-between font-mono text-[10px] text-slate-500">
+          <span>15px (Fine Gear)</span>
+          <span>30px (Scroll Wheel)</span>
+          <span>80px (Coarse)</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full border-t border-taptic-border/70 py-3 px-4 text-center font-mono text-[10px] text-slate-500">
+    navigator.vibrate() Hardware Actuator Testbed &bull; Zero Audio Dependencies
+  </footer>
+
+  <script>
+    /**
+     * TapticMobile Web Vibration Controller
+     * Interfaces directly with navigator.vibrate() and synchronizes 60fps visual feedback.
+     */
+    const hasVibrateAPI = typeof navigator !== 'undefined' && 'vibrate' in navigator;
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+
+    // Populate Compatibility & Environment Banner
+    (function initCompatibilityBanner() {
+      const banner = document.getElementById('compat-banner');
+      const dot = document.getElementById('compat-dot');
+      const text = document.getElementById('compat-text');
+      const badge = document.getElementById('compat-badge');
+
+      if (isIOS) {
+        banner.className = 'w-full border-b px-3.5 py-2.5 text-xs bg-rose-500/10 border-rose-500/30';
+        dot.className = 'mt-1 sm:mt-0 inline-flex h-2 w-2 rounded-full bg-rose-400 shrink-0';
+        text.innerHTML = '<strong class="text-rose-300">iOS Safari Detected:</strong> Apple blocks <code>navigator.vibrate()</code> in mobile browsers. Visual ripples &amp; telemetry will still run; test on Android Chrome for physical motor feedback.';
+        badge.textContent = 'IOS BLOCKED';
+        badge.className = 'font-mono text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0';
+      } else if (hasVibrateAPI && isAndroid) {
+        banner.className = 'w-full border-b px-3.5 py-2.5 text-xs bg-emerald-500/10 border-emerald-500/30';
+        dot.className = 'mt-1 sm:mt-0 inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+        text.innerHTML = '<strong class="text-emerald-300">Android Vibration Ready:</strong> Ensure system <em>Touch Feedback / Vibration</em> is enabled and <em>Do Not Disturb</em> is off.';
+        badge.textContent = 'API READY';
+        badge.className = 'font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0';
+      } else if (hasVibrateAPI) {
+        banner.className = 'w-full border-b px-3.5 py-2.5 text-xs bg-amber-500/10 border-amber-500/30';
+        dot.className = 'mt-1 sm:mt-0 inline-flex h-2 w-2 rounded-full bg-amber-400 shrink-0';
+        text.innerHTML = '<strong class="text-amber-300">Desktop / Non-Mobile Browser:</strong> <code>navigator.vibrate()</code> is exposed, but desktop hardware rarely has a haptic motor. Open on an Android phone to feel pulses.';
+        badge.textContent = 'NO MOTOR';
+        badge.className = 'font-mono text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0';
+      } else {
+        banner.className = 'w-full border-b px-3.5 py-2.5 text-xs bg-rose-500/10 border-rose-500/30';
+        dot.className = 'mt-1 sm:mt-0 inline-flex h-2 w-2 rounded-full bg-rose-400 shrink-0';
+        text.innerHTML = '<strong class="text-rose-300">Web Vibration Unsupported:</strong> This browser does not support <code>navigator.vibrate()</code>.';
+        badge.textContent = 'UNSUPPORTED';
+        badge.className = 'font-mono text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0';
+      }
+    })();
+
+    // Haptic Profile Presets
+    const PROFILES = {
+      crisp: {
+        name: 'Crisp Taptic Tick',
+        desc: 'Sharp LRA-style tap ([10] / [5])',
+        downPattern: [10],
+        upPattern: [5],
+        deepPattern: [18, 25, 10],
+        detentPulse: [6],
+        detentIntervalPx: 30,
+        forceHoldEnabled: true,
+        detentsEnabled: true
+      },
+      forcetouch: {
+        name: 'Force Touch 2-Stage',
+        desc: 'Shallow click -> deep MacBook detent',
+        downPattern: [12],
+        upPattern: [7],
+        deepPattern: [22, 30, 12],
+        detentPulse: [6],
+        detentIntervalPx: 32,
+        forceHoldEnabled: true,
+        detentsEnabled: false
+      },
+      scrollwheel: {
+        name: 'Scroll Detent Wheel',
+        desc: 'Micro [6]ms ticks every 28px drag',
+        downPattern: [8],
+        upPattern: [0],
+        deepPattern: [16, 20, 10],
+        detentPulse: [6],
+        detentIntervalPx: 28,
+        forceHoldEnabled: false,
+        detentsEnabled: true
+      },
+      doublesnap: {
+        name: 'Double Mechanical Snap',
+        desc: 'Crisp dual-impulse switch ([15, 25, 15])',
+        downPattern: [15, 25, 15],
+        upPattern: [8],
+        deepPattern: [24, 25, 18],
+        detentPulse: [7],
+        detentIntervalPx: 34,
+        forceHoldEnabled: true,
+        detentsEnabled: true
+      },
+      rubberdome: {
+        name: 'Soft Rubber Dome',
+        desc: 'Cushioned tactile thud ([28])',
+        downPattern: [28],
+        upPattern: [12],
+        deepPattern: [38, 25, 20],
+        detentPulse: [10],
+        detentIntervalPx: 38,
+        forceHoldEnabled: true,
+        detentsEnabled: true
+      }
+    };
+
+    // Active State
+    const state = {
+      downPattern: [10],
+      upPattern: [5],
+      deepPattern: [18, 25, 10],
+      detentPulse: [6],
+      detentIntervalPx: 30,
+      forceHoldEnabled: true,
+      detentsEnabled: true
+    };
+
+    // DOM References
+    const els = {
+      trackpad: document.getElementById('trackpad'),
+      canvas: document.getElementById('ripple-canvas'),
+      stageBadge: document.getElementById('stage-badge'),
+      holdBar: document.getElementById('hold-progress-bar'),
+      telHold: document.getElementById('telemetry-hold'),
+      telX: document.getElementById('telemetry-x'),
+      telY: document.getElementById('telemetry-y'),
+      telForce: document.getElementById('telemetry-force'),
+      lastPayload: document.getElementById('last-payload-code'),
+      motorIcon: document.getElementById('motor-icon-box'),
+      timeline: document.getElementById('timeline-container'),
+      seqTotal: document.getElementById('sequence-total-ms'),
+      presetDesc: document.getElementById('active-preset-desc'),
+      sliderClick: document.getElementById('slider-click'),
+      valClick: document.getElementById('val-click'),
+      sliderRelease: document.getElementById('slider-release'),
+      valRelease: document.getElementById('val-release'),
+      sliderDetent: document.getElementById('slider-detent'),
+      valDetent: document.getElementById('val-detent'),
+      toggleForce: document.getElementById('toggle-force'),
+      toggleDetents: document.getElementById('toggle-detents')
+    };
+
+    let motorAnimTimeout = null;
+    let timelinePlayheadRAF = null;
+
+    /**
+     * Triggers hardware vibration pattern and updates telemetry + PWM timeline
+     * @param {number[]} pattern - Array of alternating [vibrateMs, pauseMs, ...]
+     * @param {string} accentColor - 'sky' | 'amber' | 'emerald'
+     */
+    function fireHaptic(pattern, accentColor = 'sky') {
+      const cleanPattern = pattern.map(n => Math.max(0, Math.round(n)));
+      if (cleanPattern.length === 0 || (cleanPattern.length === 1 && cleanPattern[0] === 0)) {
+        return;
+      }
+
+      if (hasVibrateAPI) {
+        try {
+          navigator.vibrate(cleanPattern);
+        } catch (err) {
+          // Ignore security/gesture errors if triggered before interaction
+        }
+      }
+
+      // Update Payload Telemetry
+      els.lastPayload.textContent = `[${cleanPattern.join(', ')}] ms`;
+      els.lastPayload.className = accentColor === 'amber'
+        ? 'font-mono text-xs text-amber-400 font-semibold'
+        : accentColor === 'emerald'
+          ? 'font-mono text-xs text-emerald-400 font-semibold'
+          : 'font-mono text-xs text-sky-400 font-semibold';
+
+      // Animate Motor Icon
+      const totalDuration = cleanPattern.reduce((acc, v) => acc + v, 0);
+      els.motorIcon.classList.add('motor-buzzing');
+      clearTimeout(motorAnimTimeout);
+      motorAnimTimeout = setTimeout(() => {
+        els.motorIcon.classList.remove('motor-buzzing');
+      }, Math.max(90, totalDuration));
+
+      // Render PWM Timeline Bar
+      renderPatternTimeline(cleanPattern, accentColor);
+    }
+
+    /**
+     * Renders visual PWM pulse vs pause blocks with animated playhead sweep
+     */
+    function renderPatternTimeline(pattern, accentColor) {
+      const totalMs = pattern.reduce((sum, val) => sum + val, 0);
+      els.seqTotal.textContent = `Total: ${totalMs} ms`;
+      els.timeline.innerHTML = '';
+
+      if (totalMs <= 0) return;
+
+      const activeBg = accentColor === 'amber'
+        ? 'bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.6)]'
+        : accentColor === 'emerald'
+          ? 'bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.6)]'
+          : 'bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.6)]';
+
+      pattern.forEach((duration, idx) => {
+        const isVibrate = idx % 2 === 0;
+        const pct = Math.max(4, (duration / totalMs) * 100);
+        const block = document.createElement('div');
+        block.style.width = `${pct}%`;
+        block.className = isVibrate
+          ? `h-full rounded-md ${activeBg} flex items-center justify-center font-mono text-[9px] font-bold text-slate-950 overflow-hidden transition-all`
+          : 'h-full rounded-md bg-slate-800/80 border border-slate-700/60 flex items-center justify-center font-mono text-[9px] text-slate-400 overflow-hidden';
+        block.textContent = `${duration}`;
+        els.timeline.appendChild(block);
+      });
+    }
+
+    // =========================================================================
+    // 60fps Canvas Ripple Engine
+    // =========================================================================
+    const ctx = els.canvas.getContext('2d');
+    const ripples = [];
+
+    function resizeRippleCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = els.trackpad.getBoundingClientRect();
+      els.canvas.width = rect.width * dpr;
+      els.canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeRippleCanvas);
+    resizeRippleCanvas();
+
+    function spawnRipple(x, y, type = 'primary') {
+      const configs = {
+        primary: { maxR: 95, duration: 420, color: '56, 189, 248', lineWidth: 2.2 },
+        deep:    { maxR: 155, duration: 580, color: '245, 158, 11', lineWidth: 3.0 },
+        detent:  { maxR: 48, duration: 260, color: '16, 185, 129', lineWidth: 1.6 },
+        release: { maxR: 65, duration: 300, color: '148, 163, 184', lineWidth: 1.5 }
+      };
+      const cfg = configs[type] || configs.primary;
+      ripples.push({
+        x,
+        y,
+        startTime: performance.now(),
+        ...cfg
+      });
+    }
+
+    function renderRipplesLoop(now) {
+      const rect = els.trackpad.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        const elapsed = now - r.startTime;
+        const progress = elapsed / r.duration;
+
+        if (progress >= 1) {
+          ripples.splice(i, 1);
+          continue;
+        }
+
+        // Cubic ease-out expansion
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const radius = 8 + ease * r.maxR;
+        const alpha = (1 - progress) * 0.85;
+
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${r.color}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = r.lineWidth * (1 - progress * 0.4);
+        ctx.stroke();
+
+        // Subtle inner glow fill on initial impact
+        if (progress < 0.35) {
+          ctx.fillStyle = `rgba(${r.color}, ${((0.35 - progress) * 0.35).toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+
+      requestAnimationFrame(renderRipplesLoop);
+    }
+    requestAnimationFrame(renderRipplesLoop);
+
+    // =========================================================================
+    // Multi-Stage Trackpad Touch & Pointer Gesture Handling
+    // =========================================================================
+    const FORCE_HOLD_THRESHOLD_MS = 350;
+    let isPressed = false;
+    let isDeepStage = false;
+    let pressStartTime = 0;
+    let forceHoldTimer = null;
+    let holdRAF = null;
+    let lastPos = { x: 0, y: 0 };
+    let dragDistanceAccum = 0;
+
+    function updateHoldTelemetry() {
+      if (!isPressed) return;
+      const elapsed = performance.now() - pressStartTime;
+      els.telHold.textContent = Math.round(elapsed);
+
+      if (state.forceHoldEnabled && !isDeepStage) {
+        const pct = Math.min(100, (elapsed / FORCE_HOLD_THRESHOLD_MS) * 100);
+        els.holdBar.style.width = `${pct}%`;
+      }
+
+      holdRAF = requestAnimationFrame(updateHoldTelemetry);
+    }
+
+    function cancelForceHold() {
+      if (forceHoldTimer) {
+        clearTimeout(forceHoldTimer);
+        forceHoldTimer = null;
+      }
+      els.holdBar.style.width = '0%';
+    }
+
+    els.trackpad.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      els.trackpad.setPointerCapture(e.pointerId);
+
+      const rect = els.trackpad.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      isPressed = true;
+      isDeepStage = false;
+      pressStartTime = performance.now();
+      lastPos = { x, y };
+      dragDistanceAccum = 0;
+
+      // Update UI Telemetry
+      els.telX.textContent = String(Math.round(x)).padStart(3, '0');
+      els.telY.textContent = String(Math.round(y)).padStart(3, '0');
+      els.telForce.textContent = (e.pressure && e.pressure > 0 ? e.pressure : 0.50).toFixed(2);
+
+      els.trackpad.classList.add('stage-1');
+      els.stageBadge.textContent = 'STAGE 1 // CLICK';
+      els.stageBadge.className = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40';
+
+      // Trigger Primary Click Pulse & Ripple
+      spawnRipple(x, y, 'primary');
+      fireHaptic(state.downPattern, 'sky');
+
+      // Start Hold Timer & Telemetry Loop
+      holdRAF = requestAnimationFrame(updateHoldTelemetry);
+
+      if (state.forceHoldEnabled) {
+        forceHoldTimer = setTimeout(() => {
+          if (!isPressed) return;
+          isDeepStage = true;
+          els.holdBar.style.width = '100%';
+          els.trackpad.classList.add('stage-2');
+          els.stageBadge.textContent = 'STAGE 2 // FORCE CLICK';
+          els.stageBadge.className = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+
+          spawnRipple(lastPos.x, lastPos.y, 'deep');
+          fireHaptic(state.deepPattern, 'amber');
+        }, FORCE_HOLD_THRESHOLD_MS);
+      }
+    });
+
+    els.trackpad.addEventListener('pointermove', (e) => {
+      const rect = els.trackpad.getBoundingClientRect();
+      const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+
+      els.telX.textContent = String(Math.round(x)).padStart(3, '0');
+      els.telY.textContent = String(Math.round(y)).padStart(3, '0');
+      if (isPressed) {
+        els.telForce.textContent = (e.pressure && e.pressure > 0 ? e.pressure : (isDeepStage ? 1.0 : 0.55)).toFixed(2);
+      }
+
+      if (!isPressed) return;
+
+      const dx = x - lastPos.x;
+      const dy = y - lastPos.y;
+      const dist = Math.hypot(dx, dy);
+
+      // Cancel Force Hold if user starts dragging across the trackpad
+      if (dist > 8 && !isDeepStage) {
+        cancelForceHold();
+      }
+
+      // Detent Drag / Scroll Wheel Simulation
+      if (state.detentsEnabled) {
+        dragDistanceAccum += dist;
+        if (dragDistanceAccum >= state.detentIntervalPx) {
+          dragDistanceAccum %= state.detentIntervalPx;
+          els.stageBadge.textContent = 'DETENT // SCROLL TICK';
+          els.stageBadge.className = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+          spawnRipple(x, y, 'detent');
+          fireHaptic(state.detentPulse, 'emerald');
+        }
+      }
+
+      lastPos = { x, y };
+    });
+
+    function onPointerEnd(e) {
+      if (!isPressed) return;
+      isPressed = false;
+      cancelForceHold();
+      if (holdRAF) cancelAnimationFrame(holdRAF);
+
+      els.trackpad.classList.remove('stage-1', 'stage-2');
+      els.stageBadge.textContent = 'IDLE';
+      els.stageBadge.className = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+      els.telForce.textContent = '0.00';
+
+      // Fire Release Tick if configured > 0ms
+      if (state.upPattern && state.upPattern[0] > 0) {
+        const rect = els.trackpad.getBoundingClientRect();
+        const x = e ? Math.max(0, Math.min(rect.width, e.clientX - rect.left)) : lastPos.x;
+        const y = e ? Math.max(0, Math.min(rect.height, e.clientY - rect.top)) : lastPos.y;
+
+        spawnRipple(x, y, 'release');
+        fireHaptic(state.upPattern, 'sky');
+      }
+
+      isDeepStage = false;
+    }
+
+    els.trackpad.addEventListener('pointerup', onPointerEnd);
+    els.trackpad.addEventListener('pointercancel', onPointerEnd);
+
+    // =========================================================================
+    // Presets, Sliders & Sequencer Bindings
+    // =========================================================================
+    function applyProfile(key) {
+      const p = PROFILES[key];
+      if (!p) return;
+
+      state.downPattern = [...p.downPattern];
+      state.upPattern = [...p.upPattern];
+      state.deepPattern = [...p.deepPattern];
+      state.detentPulse = [...p.detentPulse];
+      state.detentIntervalPx = p.detentIntervalPx;
+      state.forceHoldEnabled = p.forceHoldEnabled;
+      state.detentsEnabled = p.detentsEnabled;
+
+      // Sync UI Sliders & Toggles
+      els.presetDesc.textContent = p.desc;
+      els.sliderClick.value = p.downPattern[0];
+      els.valClick.textContent = `${p.downPattern[0]} ms`;
+
+      els.sliderRelease.value = p.upPattern[0];
+      els.valRelease.textContent = `${p.upPattern[0]} ms`;
+
+      els.sliderDetent.value = p.detentIntervalPx;
+      els.valDetent.textContent = `${p.detentIntervalPx} px`;
+
+      els.toggleForce.checked = p.forceHoldEnabled;
+      els.toggleDetents.checked = p.detentsEnabled;
+
+      // Highlight Active Pill
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        if (btn.dataset.preset === key) {
+          btn.className = 'preset-btn shrink-0 font-mono text-xs px-3 py-2 rounded-xl border transition-all bg-sky-500/20 border-sky-400/60 text-sky-300 font-medium';
+        } else {
+          btn.className = 'preset-btn shrink-0 font-mono text-xs px-3 py-2 rounded-xl border transition-all bg-taptic-panel border-taptic-border text-slate-300';
+        }
+      });
+
+      // Audition tactile feel immediately
+      const rect = els.trackpad.getBoundingClientRect();
+      spawnRipple(rect.width / 2, rect.height / 2, 'primary');
+      fireHaptic(state.downPattern, 'sky');
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyProfile(btn.dataset.preset));
+    });
+
+    // Custom Sliders
+    els.sliderClick.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      state.downPattern = [val];
+      els.valClick.textContent = `${val} ms`;
+    });
+    els.sliderClick.addEventListener('change', () => {
+      fireHaptic(state.downPattern, 'sky');
+    });
+
+    els.sliderRelease.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      state.upPattern = [val];
+      els.valRelease.textContent = `${val} ms`;
+    });
+    els.sliderRelease.addEventListener('change', () => {
+      if (state.upPattern[0] > 0) fireHaptic(state.upPattern, 'emerald');
+    });
+
+    els.sliderDetent.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      state.detentIntervalPx = val;
+      els.valDetent.textContent = `${val} px`;
+    });
+
+    // Mode Checkboxes
+    els.toggleForce.addEventListener('change', (e) => {
+      state.forceHoldEnabled = e.target.checked;
+    });
+    els.toggleDetents.addEventListener('change', (e) => {
+      state.detentsEnabled = e.target.checked;
+    });
+
+    // Pattern Sequencer Buttons
+    document.querySelectorAll('.seq-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pattern = btn.dataset.seq.split(',').map(Number);
+        const rect = els.trackpad.getBoundingClientRect();
+        spawnRipple(rect.width / 2, rect.height / 2, 'amber');
+        fireHaptic(pattern, 'amber');
+      });
+    });
+  </script>
+</body>
+</html>

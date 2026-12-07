@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Epistola Citri — Ephemeral Solar & Candle Ink</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Reenie+Beanie&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --wood-dark: #18110c;
+      --parchment-light: #efe3c8;
+      --parchment-mid: #dfd0ae;
+      --parchment-dark: #bfa87e;
+      --wax-red: #8a1c1c;
+      --wax-highlight: #b52b2b;
+      --gold-ink: #c89d54;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--wood-dark);
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(255, 190, 110, 0.08) 0%, rgba(10, 6, 4, 0.92) 85%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 2px, transparent 2px, transparent 14px);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: #e8dcc4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 1rem;
+      overflow-x: hidden;
+    }
+
+    /* ANTIQUE TOP CONTROLS */
+    .desk-header {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(200, 157, 84, 0.22);
+      z-index: 20;
+    }
+
+    .desk-title {
+      font-size: 1.15rem;
+      font-style: italic;
+      letter-spacing: 0.06em;
+      color: var(--gold-ink);
+    }
+
+    .antique-nav {
+      display: flex;
+      gap: 1.25rem;
+    }
+
+    .nav-link {
+      background: none;
+      border: none;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(232, 220, 196, 0.55);
+      cursor: pointer;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+      transition: all 0.25s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--gold-ink);
+      border-bottom-color: var(--gold-ink);
+    }
+
+    /* MAIN DESK AREA */
+    .desk-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 1.25rem 0;
+      perspective: 1400px;
+    }
+
+    /* FOLDED ENVELOPE / LETTER SHEET */
+    .letter-container {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      min-height: 440px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 250, 238, 0.5), transparent 60%),
+        radial-gradient(circle at 80% 85%, rgba(168, 134, 82, 0.35), transparent 65%),
+        linear-gradient(165deg, var(--parchment-light) 0%, var(--parchment-mid) 60%, var(--parchment-dark) 100%);
+      border-radius: 3px;
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.8),
+        0 2px 6px rgba(0, 0, 0, 0.5),
+        inset 0 0 65px rgba(112, 78, 36, 0.35);
+      padding: 3.2rem 2.8rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+      overflow: hidden;
+    }
+
+    /* Sunlight / intense heat halo around letter */
+    .letter-container.sun-lit {
+      box-shadow:
+        0 25px 70px rgba(255, 195, 90, 0.32),
+        0 0 35px rgba(255, 210, 120, 0.25),
+        inset 0 0 65px rgba(135, 85, 30, 0.3);
+    }
+
+    /* Crease lines */
+    .letter-container::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, transparent 32.8%, rgba(92, 62, 28, 0.14) 33.2%, rgba(255, 255, 255, 0.25) 33.6%, transparent 34.2%),
+        linear-gradient(180deg, transparent 66.2%, rgba(92, 62, 28, 0.14) 66.6%, rgba(255, 255, 255, 0.25) 67%, transparent 67.6%);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Organic paper grain */
+    .paper-fibers {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.32;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* SEALED STATE OVERLAY */
+    .sealed-cover {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #e5d5b5 0%, #cbb489 100%);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      transition: opacity 0.75s ease, transform 0.75s ease;
+      box-shadow: inset 0 0 80px rgba(85, 55, 22, 0.45);
+    }
+
+    .sealed-cover.opened {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52%;
+      background: linear-gradient(180deg, #dcc8a2 0%, #c6ad80 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 95%);
+      box-shadow: 0 10px 25px rgba(45, 28, 10, 0.35);
+      pointer-events: none;
+    }
+
+    .recipient-label {
+      position: relative;
+      z-index: 2;
+      margin-top: 7.5rem;
+      font-family: 'Reenie Beanie', cursive;
+      font-size: 1.85rem;
+      color: #4a3520;
+      letter-spacing: 0.03em;
+      transform: rotate(-1.5deg);
+    }
+
+    /* INTERACTIVE WAX SEAL */
+    .wax-seal-btn {
+      position: relative;
+      z-index: 5;
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle at 35% 30%, var(--wax-highlight), var(--wax-red) 65%, #520d0d 100%);
+      box-shadow:
+        0 8px 18px rgba(35, 12, 5, 0.65),
+        inset 0 2px 5px rgba(255, 160, 160, 0.35),
+        inset 0 -4px 8px rgba(40, 5, 5, 0.7);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e8b49a;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .wax-seal-btn::after {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(235, 175, 150, 0.35);
+    }
+
+    .wax-seal-btn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 12px 24px rgba(35, 12, 5, 0.75);
+    }
+
+    .wax-seal-btn:active {
+      transform: scale(0.95);
+    }
+
+    .seal-instruction {
+      position: relative;
+      z-index: 2;
+      font-size: 0.85rem;
+      font-style: italic;
+      color: #5e4429;
+    }
+
+    /* LETTER HEADER & FOOTER DECOR */
+    .letter-meta-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-style: italic;
+      color: rgba(74, 53, 32, 0.65);
+      border-bottom: 1px solid rgba(92, 62, 28, 0.18);
+      padding-bottom: 0.5rem;
+      z-index: 2;
+    }
+
+    .letter-meta-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 0.85rem;
+      font-style: italic;
+      color: rgba(74, 53, 32, 0.65);
+      padding-top: 0.75rem;
+      z-index: 2;
+    }
+
+    /* THERMAL REVEAL CANVAS */
+    .ink-canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 270px;
+      margin: 1rem 0;
+      z-index: 5;
+      cursor: none;
+    }
+
+    #thermal-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* CANDLE FLAME FOLLOWER */
+    .candle-cursor {
+      position: fixed;
+      width: 24px;
+      height: 36px;
+      pointer-events: none;
+      z-index: 50;
+      transform: translate(-50%, -80%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .candle-cursor.visible {
+      opacity: 1;
+    }
+
+    .flame-core {
+      width: 14px;
+      height: 24px;
+      margin: 0 auto;
+      background: radial-gradient(ellipse at bottom, #fff7d6 10%, #ffae34 55%, rgba(255, 85, 0, 0) 100%);
+      border-radius: 50% 50% 35% 35%;
+      filter: blur(0.6px);
+      animation: flicker 0.14s infinite alternate;
+      box-shadow: 0 0 28px 10px rgba(255, 165, 50, 0.45);
+    }
+
+    @keyframes flicker {
+      0% {
+        transform: scale(1, 1) rotate(-2deg);
+      }
+
+      100% {
+        transform: scale(1.06, 0.94) rotate(2deg);
+      }
+    }
+
+    /* COMPOSE (WRITE LETTER) PANEL */
+    .quill-panel {
+      display: none;
+      flex-direction: column;
+      gap: 1.1rem;
+      width: 100%;
+      max-width: 640px;
+      background: linear-gradient(165deg, #efe3c8 0%, #dccaa4 100%);
+      color: #362514;
+      padding: 2.2rem;
+      border-radius: 3px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .quill-panel.visible {
+      display: flex;
+    }
+
+    .quill-panel h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(74, 53, 32, 0.25);
+      padding-bottom: 0.4rem;
+    }
+
+    .quill-panel textarea {
+      width: 100%;
+      min-height: 150px;
+      background: rgba(255, 250, 240, 0.45);
+      border: 1px dashed rgba(74, 53, 32, 0.35);
+      padding: 1rem;
+      font-family: 'Reenie Beanie', cursive;
+      font-size: 1.85rem;
+      line-height: 1.3;
+      color: #4b2e14;
+      outline: none;
+      resize: vertical;
+      user-select: text;
+    }
+
+    .seal-share-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .seal-share-row input {
+      flex: 1;
+      background: rgba(255, 250, 240, 0.6);
+      border: 1px solid rgba(74, 53, 32, 0.3);
+      padding: 0.55rem 0.75rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.9rem;
+      color: #362514;
+      user-select: text;
+    }
+
+    .antique-btn {
+      background: #3d2817;
+      color: #f2e6cf;
+      border: 1px solid #6b492b;
+      padding: 0.55rem 1.1rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .antique-btn:hover {
+      background: #543720;
+    }
+
+    .antique-btn.wax {
+      background: var(--wax-red);
+      border-color: #a82828;
+    }
+
+    .antique-btn.wax:hover {
+      background: #a32222;
+    }
+
+    /* BOTTOM CANDLE & SENSOR BAR */
+    .desk-footer {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(200, 157, 84, 0.22);
+      font-size: 0.88rem;
+      z-index: 20;
+    }
+
+    .sensor-readout {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: rgba(232, 220, 196, 0.75);
+      font-style: italic;
+    }
+
+    .ember-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #5c4b3b;
+      transition: all 0.3s;
+    }
+
+    .ember-dot.lit {
+      background: #ff9d2e;
+      box-shadow: 0 0 10px #ff9d2e;
+    }
+
+    .footer-tools {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    #cam-video,
+    #luma-canvas {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SVG PAPER TEXTURE -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <filter id="old-paper-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="5" seed="12" result="noise" />
+        <feDiffuseLighting in="noise" lighting-color="#fff6e0" surfaceScale="1.8">
+          <feDistantLight azimuth="55" elevation="55" />
+        </feDiffuseLighting>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- CUSTOM CANDLE FLAME CURSOR -->
+  <div class="candle-cursor" id="candle-cursor">
+    <div class="flame-core"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="desk-header">
+    <div class="desk-title">Epistola Citri — Tinta Fana Surya & Lilin</div>
+    <nav class="antique-nav">
+      <button class="nav-link active" id="nav-read">Baca Surat</button>
+      <button class="nav-link" id="nav-write">Tulis Surat Baru</button>
+    </nav>
+  </header>
+
+  <!-- STAGE -->
+  <main class="desk-stage">
+    <!-- READING LETTER -->
+    <article class="letter-container" id="letter-sheet">
+      <div class="paper-fibers" style="filter: url(#old-paper-grain);"></div>
+
+      <!-- WAX SEALED COVER -->
+      <div class="sealed-cover" id="sealed-cover">
+        <div class="envelope-flap"></div>
+        <div class="recipient-label">Untuk Pembaca yang Bijaksana...</div>
+        <button class="wax-seal-btn" id="break-seal-btn" title="Klik untuk memecahkan segel lilin">EC</button>
+        <div class="seal-instruction">Pecahkan segel lilin untuk membuka lipatan surat</div>
+      </div>
+
+      <div class="letter-meta-top">
+        <span>Tinta Sari Sitrun — Memudar Saat Mendingin</span>
+        <span id="letter-date">VI Desember</span>
+      </div>
+
+      <!-- SPATIAL & SOLAR HEATMAP CANVAS -->
+      <div class="ink-canvas-wrap" id="canvas-wrap">
+        <canvas id="thermal-canvas"></canvas>
+      </div>
+
+      <div class="letter-meta-bottom">
+        <span id="instruction-hint">Hadapkan kamera ke terik matahari / senter untuk memunculkan seluruh isi
+          surat</span>
+        <span id="thermal-status">Kertas Dingin</span>
+      </div>
+    </article>
+
+    <!-- WRITING NEW LETTER -->
+    <section class="quill-panel" id="quill-panel">
+      <h2>Goreskan Pesan Tak Kasat Mata</h2>
+      <p style="font-size:0.95rem; font-style:italic; color:#5c4024;">
+        Tulis pesan rahasia di bawah ini. Tautan yang dihasilkan menyimpan pesan di dalam fragmen alamat tanpa menyentuh
+        server mana pun.
+      </p>
+      <textarea id="quill-input" placeholder="Tuliskan rahasia Anda di atas perkamen..."></textarea>
+
+      <div class="seal-share-row">
+        <input type="text" id="sealed-url" readonly />
+        <button class="antique-btn" id="copy-url-btn">Salin Tautan</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:0.85rem; font-style:italic; color:#6b4d2e;">Segel ulang surat untuk mengujinya</span>
+        <button class="antique-btn wax" id="seal-and-preview-btn">Segel & Uji Surat →</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER CONTROLS -->
+  <footer class="desk-footer">
+    <div class="sensor-readout">
+      <span class="ember-dot" id="ember-dot"></span>
+      <span id="light-status">Sensor Cahaya: Nonaktif (Gunakan kursor sebagai lilin)</span>
+    </div>
+
+    <div class="footer-tools">
+      <button class="antique-btn" id="cam-btn">Nyalakan Sensor Cahaya</button>
+      <button class="antique-btn" id="reseal-btn">Segel Ulang</button>
+    </div>
+  </footer>
+
+  <video id="cam-video" autoplay playsinline muted></video>
+  <canvas id="luma-canvas" width="32" height="32"></canvas>
+
+  <script>
+    // --- DOM REFERENCES ---
+    const sealedCover = document.getElementById('sealed-cover');
+    const breakSealBtn = document.getElementById('break-seal-btn');
+    const canvasWrap = document.getElementById('canvas-wrap');
+    const thermalCanvas = document.getElementById('thermal-canvas');
+    const ctx = thermalCanvas.getContext('2d');
+
+    const candleCursor = document.getElementById('candle-cursor');
+    const thermalStatus = document.getElementById('thermal-status');
+    const instructionHint = document.getElementById('instruction-hint');
+    const lightStatus = document.getElementById('light-status');
+    const emberDot = document.getElementById('ember-dot');
+
+    const navRead = document.getElementById('nav-read');
+    const navWrite = document.getElementById('nav-write');
+    const letterSheet = document.getElementById('letter-sheet');
+    const quillPanel = document.getElementById('quill-panel');
+    const quillInput = document.getElementById('quill-input');
+    const sealedUrl = document.getElementById('sealed-url');
+    const copyUrlBtn = document.getElementById('copy-url-btn');
+    const sealAndPreviewBtn = document.getElementById('seal-and-preview-btn');
+
+    const camBtn = document.getElementById('cam-btn');
+    const resealBtn = document.getElementById('reseal-btn');
+    const videoEl = document.getElementById('cam-video');
+    const lumaCanvas = document.getElementById('luma-canvas');
+    const lumaCtx = lumaCanvas.getContext('2d', { willReadFrequently: true });
+
+    // --- OFFSCREEN BUFFERS ---
+    const textCanvas = document.createElement('canvas');
+    const textCtx = textCanvas.getContext('2d');
+    const heatCanvas = document.createElement('canvas');
+    const heatCtx = heatCanvas.getContext('2d', { willReadFrequently: true });
+
+    let secretMessage = "Di balik terik mentari dan cahaya yang menyilaukan,\nrahasia menampakkan seluruh wujudnya;\nnamun saat bayang-bayang kembali turun,\nia lenyap seolah tak pernah tertulis.";
+    let isLetterOpened = false;
+    let isHoveringPaper = false;
+    let isPressingPaper = false;
+    let pointerX = -999;
+    let pointerY = -999;
+
+    // Camera strong-light sensor state
+    let camActive = false;
+    let camStream = null;
+    let baselineLuma = null;
+    let currentLuma = 0;
+    let globalSolarHeat = 0; // 0.0 -> 1.0 (panas merata saat terkena cahaya kuat)
+    let frameTick = 0;
+
+    // --- PROCEDURAL WEB AUDIO ---
+    let audioCtx = null;
+    let flameGain = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+
+        const bufSize = audioCtx.sampleRate * 2;
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.04 * white) / 1.04;
+          lastOut = data[i];
+          data[i] *= 0.15;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1400;
+        filter.Q.value = 1.2;
+
+        flameGain = audioCtx.createGain();
+        flameGain.gain.value = 0;
+
+        src.connect(filter);
+        filter.connect(flameGain);
+        flameGain.connect(audioCtx.destination);
+        src.start();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playWaxBreakSound() {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.08);
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+
+      const rustleLen = Math.floor(audioCtx.sampleRate * 0.35);
+      const rBuf = audioCtx.createBuffer(1, rustleLen, audioCtx.sampleRate);
+      const rData = rBuf.getChannelData(0);
+      for (let i = 0; i < rustleLen; i++) {
+        rData[i] = (Math.random() * 2 - 1) * Math.sin((i / rustleLen) * Math.PI);
+      }
+      const rSrc = audioCtx.createBufferSource();
+      rSrc.buffer = rBuf;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 1900;
+      const rGain = audioCtx.createGain();
+      rGain.gain.value = 0.16;
+      rSrc.connect(hp);
+      hp.connect(rGain);
+      rGain.connect(audioCtx.destination);
+      rSrc.start(now + 0.05);
+    }
+
+    // --- URL HASH ENCODING ---
+    function encodeText(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function decodeText(b64) {
+      try {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      } catch {
+        return null;
+      }
+    }
+
+    function loadHashMessage() {
+      const h = window.location.hash;
+      if (h && h.startsWith('#letter=')) {
+        const decoded = decodeText(h.slice(8));
+        if (decoded && decoded.trim()) {
+          secretMessage = decoded;
+        }
+      }
+      quillInput.value = secretMessage;
+      updateShareUrl();
+    }
+
+    function updateShareUrl() {
+      const txt = quillInput.value.trim() || 'Surat kosong.';
+      sealedUrl.value = `${window.location.origin}${window.location.pathname}#letter=${encodeText(txt)}`;
+    }
+
+    // --- CANVAS SIZING & TEXT LAYOUT ---
+    function resizeAndRenderTextBuffer() {
+      const rect = canvasWrap.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(260, Math.floor(rect.height));
+
+      if (thermalCanvas.width !== w || thermalCanvas.height !== h) {
+        thermalCanvas.width = w;
+        thermalCanvas.height = h;
+        textCanvas.width = w;
+        textCanvas.height = h;
+        heatCanvas.width = w;
+        heatCanvas.height = h;
+
+        heatCtx.fillStyle = '#000000';
+        heatCtx.fillRect(0, 0, w, h);
+      }
+
+      textCtx.clearRect(0, 0, w, h);
+      const fontSize = Math.max(26, Math.min(38, Math.floor(w / 16)));
+      textCtx.font = `${fontSize}px 'Reenie Beanie', cursive`;
+      textCtx.fillStyle = '#572f0d';
+      textCtx.textAlign = 'center';
+      textCtx.textBaseline = 'middle';
+
+      const paragraphs = secretMessage.split('\n');
+      const maxWidth = w * 0.86;
+      const lines = [];
+
+      paragraphs.forEach(para => {
+        const words = para.split(' ');
+        let currentLine = '';
+        words.forEach(word => {
+          const testLine = currentLine ? `${currentLine} ${word}` : word;
+          if (textCtx.measureText(testLine).width > maxWidth && currentLine) {
+            lines.push(currentLine);
+            currentLine = word;
+          } else {
+            currentLine = testLine;
+          }
+        });
+        lines.push(currentLine);
+      });
+
+      const lineHeight = fontSize * 1.28;
+      const totalHeight = lines.length * lineHeight;
+      let startY = (h - totalHeight) / 2 + lineHeight / 2;
+
+      lines.forEach((line, idx) => {
+        textCtx.fillText(line, w / 2, startY + idx * lineHeight);
+      });
+    }
+
+    function resetHeatMap() {
+      globalSolarHeat = 0;
+      heatCtx.globalCompositeOperation = 'source-over';
+      heatCtx.fillStyle = '#000000';
+      heatCtx.fillRect(0, 0, heatCanvas.width, heatCanvas.height);
+    }
+
+    // --- CAMERA STRONG-LIGHT SENSOR ---
+    async function toggleCameraSensor() {
+      ensureAudio();
+      if (camActive) {
+        if (camStream) camStream.getTracks().forEach(t => t.stop());
+        camActive = false;
+        baselineLuma = null;
+        camBtn.textContent = 'Nyalakan Sensor Cahaya';
+        lightStatus.textContent = 'Sensor Cahaya: Nonaktif (Gunakan kursor sebagai lilin)';
+        instructionHint.textContent = 'Sapukan kursor atau sentuhan di atas kertas sebagai api lilin';
+        emberDot.classList.remove('lit');
+        letterSheet.classList.remove('sun-lit');
+        return;
+      }
+
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 64 }, height: { ideal: 64 } },
+          audio: false
+        });
+        videoEl.srcObject = camStream;
+        await videoEl.play();
+        camActive = true;
+        baselineLuma = null;
+        camBtn.textContent = 'Matikan Sensor Cahaya';
+        lightStatus.textContent = 'Sensor Cahaya Aktif — Menunggu cahaya kuat (senter / matahari)...';
+        instructionHint.textContent = 'Arahkan kamera ke cahaya sangat terang agar seluruh teks muncul';
+      } catch {
+        alert('Kamera tidak dapat diakses. Anda dapat langsung menggerakkan kursor/sentuhan di atas surat sebagai api lilin.');
+      }
+    }
+
+    function readLuminance() {
+      if (!camActive || videoEl.readyState < 2) return 0;
+      lumaCtx.drawImage(videoEl, 0, 0, 32, 32);
+      const data = lumaCtx.getImageData(0, 0, 32, 32).data;
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        sum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+      }
+      const avg = sum / (data.length / 4);
+      if (baselineLuma === null) {
+        baselineLuma = avg;
+      } else if (avg < baselineLuma) {
+        // Adapt baseline slowly if room gets darker
+        baselineLuma = baselineLuma * 0.98 + avg * 0.02;
+      }
+      return avg;
+    }
+
+    // --- DEPOSIT LOCAL CANDLE HEAT ---
+    function applyLocalCandleHeat(x, y, intensity, radius) {
+      heatCtx.globalCompositeOperation = 'lighter';
+      const grad = heatCtx.createRadialGradient(x, y, 2, x, y, radius);
+      const alpha = Math.min(0.24, intensity * 0.075);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+      grad.addColorStop(0.55, `rgba(190, 190, 190, ${alpha * 0.5})`);
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      heatCtx.fillStyle = grad;
+      heatCtx.beginPath();
+      heatCtx.arc(x, y, radius, 0, Math.PI * 2);
+      heatCtx.fill();
+    }
+
+    // --- COOLING / FADING DECAY (MEMBUAT TEKS KEMBALI MENGHILANG) ---
+    function coolDownPaper(w, h) {
+      frameTick++;
+      // Terapkan pendinginan bertahap pada heatCanvas agar teks memudar kembali setelah beberapa saat
+      if (frameTick % 2 === 0) {
+        heatCtx.globalCompositeOperation = 'source-over';
+        heatCtx.fillStyle = 'rgba(0, 0, 0, 0.008)';
+        heatCtx.fillRect(0, 0, w, h);
+      }
+    }
+
+    // --- MAIN RENDER LOOP ---
+    function renderLoop() {
+      const w = thermalCanvas.width;
+      const h = thermalCanvas.height;
+
+      let activeHeatPower = 0;
+      let hasStrongLight = false;
+
+      if (isLetterOpened) {
+        // 1. Evaluasi Cahaya Kuat dari Kamera (Terik Matahari / Senter Langsung)
+        if (camActive) {
+          currentLuma = readLuminance();
+          // Ambang tinggi: butuh cahaya sangat terang (luma >= 210 atau selisih ekstrem +95 dari baseline ruangan)
+          const strongThreshold = Math.max(205, Math.min(242, (baselineLuma || 80) + 95));
+          const approxLux = Math.round(Math.pow(currentLuma / 255, 2.2) * 12000);
+
+          if (currentLuma >= strongThreshold) {
+            hasStrongLight = true;
+            const excessRatio = Math.min(1, (currentLuma - strongThreshold) / Math.max(12, 255 - strongThreshold));
+            const targetHeat = 0.75 + excessRatio * 0.25;
+            // Memunculkan seluruh teks dengan cepat saat cahaya kuat mengenai sensor
+            globalSolarHeat = Math.min(1.0, globalSolarHeat + 0.038);
+            activeHeatPower = Math.max(activeHeatPower, targetHeat);
+
+            emberDot.classList.add('lit');
+            letterSheet.classList.add('sun-lit');
+            lightStatus.textContent = `Cahaya Kuat Terdeteksi (~${approxLux.toLocaleString('id-ID')} lx) — Seluruh teks tampak`;
+            thermalStatus.textContent = 'Terpapar Cahaya Kuat';
+          } else {
+            // Cahaya tidak cukup terang -> teks perlahan kembali menghilang
+            globalSolarHeat = Math.max(0, globalSolarHeat - 0.016);
+            emberDot.classList.remove('lit');
+            letterSheet.classList.remove('sun-lit');
+            lightStatus.textContent = `Cahaya Kurang Kuat (~${approxLux.toLocaleString('id-ID')} lx) — Dekatkan senter / sinar matahari`;
+          }
+        } else {
+          globalSolarHeat = Math.max(0, globalSolarHeat - 0.02);
+          letterSheet.classList.remove('sun-lit');
+        }
+
+        // 2. Evaluasi Kursor / Sentuhan Lilin Lokal (jika tidak memakai cahaya kamera atau sebagai tambahan)
+        if (isHoveringPaper && pointerX >= 0 && pointerY >= 0) {
+          const cursorPower = isPressingPaper ? 1.45 : 0.85;
+          activeHeatPower = Math.max(activeHeatPower, cursorPower);
+          const radius = isPressingPaper ? 72 : 56;
+          applyLocalCandleHeat(pointerX, pointerY, cursorPower, radius);
+        }
+
+        // 3. Pendinginan alami sehingga teks kembali menghilang setelah beberapa saat
+        coolDownPaper(w, h);
+
+        if (!hasStrongLight) {
+          if (globalSolarHeat > 0.08 || activeHeatPower > 0.1) {
+            thermalStatus.textContent = activeHeatPower > 0.1 ? 'Tinta Menghangat...' : 'Teks Perlahan Memudar...';
+          } else {
+            thermalStatus.textContent = 'Kertas Dingin (Tak Kasat Mata)';
+          }
+        }
+      }
+
+      // Modulasi Audio Desis Panas
+      if (flameGain && audioCtx) {
+        const targetVol = activeHeatPower > 0 ? Math.min(0.26, activeHeatPower * 0.14) : 0;
+        flameGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.08);
+      }
+
+      // 4. Komposisi Visual Kertas & Tinta Lemon
+      ctx.clearRect(0, 0, w, h);
+
+      // A. Jejak cairan sangat samar saat kertas benar-benar dingin
+      ctx.save();
+      ctx.globalAlpha = 0.022;
+      ctx.drawImage(textCanvas, 0, 0);
+      ctx.restore();
+
+      // B. Gabungkan panas lokal (heatCanvas) + panas menyeluruh dari cahaya kuat kamera (globalSolarHeat)
+      const maskCanvas = document.createElement('canvas');
+      maskCanvas.width = w;
+      maskCanvas.height = h;
+      const mCtx = maskCanvas.getContext('2d');
+
+      mCtx.drawImage(heatCanvas, 0, 0);
+
+      // Jika cahaya kamera kuat, tambahkan panas menyeluruh ke seluruh area surat
+      if (globalSolarHeat > 0.01) {
+        mCtx.globalCompositeOperation = 'lighter';
+        const solarVal = Math.round(globalSolarHeat * 235);
+        mCtx.fillStyle = `rgb(${solarVal}, ${solarVal}, ${solarVal})`;
+        mCtx.fillRect(0, 0, w, h);
+      }
+
+      const heatImg = mCtx.getImageData(0, 0, w, h);
+      const d = heatImg.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const heatVal = d[i];
+        // Teks muncul saat nilai panas melewati ambang, dan memudar kembali saat turun
+        const alpha = Math.max(0, Math.min(255, (heatVal - 30) * 1.55));
+        d[i + 3] = alpha;
+      }
+      mCtx.putImageData(heatImg, 0, 0);
+
+      // Potong teks hanya pada area yang cukup panas
+      mCtx.globalCompositeOperation = 'source-in';
+      mCtx.drawImage(textCanvas, 0, 0);
+
+      ctx.drawImage(maskCanvas, 0, 0);
+
+      // C. Efek gosong ringan jika dipanaskan berlebihan
+      const scorchCanvas = document.createElement('canvas');
+      scorchCanvas.width = w;
+      scorchCanvas.height = h;
+      const sCtx = scorchCanvas.getContext('2d');
+      const scorchImg = sCtx.createImageData(w, h);
+      const sd = scorchImg.data;
+      let hasScorch = false;
+
+      for (let i = 0; i < d.length; i += 4) {
+        const hv = d[i];
+        if (hv > 185) {
+          hasScorch = true;
+          const burn = Math.min(1, (hv - 185) / 70);
+          sd[i] = 42;
+          sd[i + 1] = 20;
+          sd[i + 2] = 7;
+          sd[i + 3] = Math.round(burn * 145);
+        }
+      }
+
+      if (hasScorch) {
+        sCtx.putImageData(scorchImg, 0, 0);
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.drawImage(scorchCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      // D. Pantulan cahaya hangat saat lilin kursor aktif di atas kertas
+      if (isHoveringPaper && isLetterOpened && pointerX >= 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const glow = ctx.createRadialGradient(pointerX, pointerY, 4, pointerX, pointerY, 110);
+        glow.addColorStop(0, 'rgba(255, 190, 95, 0.30)');
+        glow.addColorStop(0.6, 'rgba(255, 130, 40, 0.08)');
+        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // --- EVENT LISTENERS ---
+    breakSealBtn.addEventListener('click', () => {
+      playWaxBreakSound();
+      sealedCover.classList.add('opened');
+      isLetterOpened = true;
+      resizeAndRenderTextBuffer();
+    });
+
+    function updatePointer(e) {
+      const rect = canvasWrap.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      pointerX = clientX - rect.left;
+      pointerY = clientY - rect.top;
+
+      candleCursor.style.left = `${clientX}px`;
+      candleCursor.style.top = `${clientY}px`;
+    }
+
+    canvasWrap.addEventListener('pointerenter', (e) => {
+      if (!isLetterOpened) return;
+      isHoveringPaper = true;
+      candleCursor.classList.add('visible');
+      updatePointer(e);
+    });
+
+    canvasWrap.addEventListener('pointermove', (e) => {
+      if (!isLetterOpened) return;
+      isHoveringPaper = true;
+      candleCursor.classList.add('visible');
+      updatePointer(e);
+    });
+
+    canvasWrap.addEventListener('pointerdown', (e) => {
+      if (!isLetterOpened) return;
+      ensureAudio();
+      isPressingPaper = true;
+      isHoveringPaper = true;
+      candleCursor.classList.add('visible');
+      updatePointer(e);
+    });
+
+    window.addEventListener('pointerup', () => {
+      isPressingPaper = false;
+    });
+
+    canvasWrap.addEventListener('pointerleave', () => {
+      isHoveringPaper = false;
+      isPressingPaper = false;
+      candleCursor.classList.remove('visible');
+    });
+
+    camBtn.addEventListener('click', toggleCameraSensor);
+
+    resealBtn.addEventListener('click', () => {
+      resetHeatMap();
+      isLetterOpened = false;
+      sealedCover.classList.remove('opened');
+      thermalStatus.textContent = 'Kertas Dingin';
+    });
+
+    // Navigation Tabs
+    navRead.addEventListener('click', () => {
+      navRead.classList.add('active');
+      navWrite.classList.remove('active');
+      letterSheet.style.display = 'flex';
+      quillPanel.classList.remove('visible');
+      resizeAndRenderTextBuffer();
+    });
+
+    navWrite.addEventListener('click', () => {
+      navWrite.classList.add('active');
+      navRead.classList.remove('active');
+      letterSheet.style.display = 'none';
+      quillPanel.classList.add('visible');
+      candleCursor.classList.remove('visible');
+      updateShareUrl();
+    });
+
+    quillInput.addEventListener('input', updateShareUrl);
+
+    copyUrlBtn.addEventListener('click', async () => {
+      updateShareUrl();
+      try {
+        await navigator.clipboard.writeText(sealedUrl.value);
+        copyUrlBtn.textContent = 'Tersalin!';
+        setTimeout(() => (copyUrlBtn.textContent = 'Salin Tautan'), 1500);
+      } catch {
+        sealedUrl.select();
+        document.execCommand('copy');
+      }
+    });
+
+    sealAndPreviewBtn.addEventListener('click', () => {
+      secretMessage = quillInput.value.trim() || 'Surat kosong.';
+      window.location.hash = `letter=${encodeText(secretMessage)}`;
+      resetHeatMap();
+      isLetterOpened = false;
+      sealedCover.classList.remove('opened');
+      navRead.click();
+    });
+
+    window.addEventListener('resize', resizeAndRenderTextBuffer);
+    window.addEventListener('hashchange', () => {
+      loadHashMessage();
+      resetHeatMap();
+      resizeAndRenderTextBuffer();
+    });
+
+    // Init
+    loadHashMessage();
+    resizeAndRenderTextBuffer();
+    requestAnimationFrame(renderLoop);
+  </script>
+</body>
+
+</html>
